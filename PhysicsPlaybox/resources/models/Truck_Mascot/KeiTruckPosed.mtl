@@ -1,0 +1,66 @@
+# Blender 5.2.0 LTS MTL File: 'None'
+# www.blender.org
+
+newmtl lambert4SG.004
+Ks 0.447239 0.447239 0.447239
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.500000
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd C:/lambert4SG_baseColor.png
+map_Ke C:/lambert4SG_emissive.png
+map_Bump -bm 1.000000 C:/lambert4SG_normal.png
+
+newmtl lambert5SG.004
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.500000
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd C:/lambert5SG_baseColor.png
+map_Ke C:/lambert5SG_emissive.png
+map_Bump -bm 1.000000 C:/lambert5SG_normal.png
+
+newmtl lambert6SG.004
+Ks 0.203429 0.203429 0.203429
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.500000
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd C:/lambert6SG_baseColor.png
+map_Bump -bm 1.000000 C:/lambert6SG_normal.png
+
+newmtl lambert7SG.004
+Ks 0.133334 0.133334 0.133334
+Ni 1.500000
+illum 2
+Pr 0.500000
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd C:/lambert7SG_baseColor.png
+map_Ke C:/lambert7SG_emissive.png
+map_d C:/lambert7SG_baseColor.png
+map_Bump -bm 1.000000 C:/lambert7SG_normal.png

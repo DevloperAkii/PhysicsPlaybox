@@ -1,0 +1,352 @@
+# Blender 5.2.0 LTS MTL File: 'None'
+# www.blender.org
+
+newmtl Helmet_000_mat.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Helmet_000_mat_baseColor.png
+map_Bump Helmet_000_mat_normal.png
+
+newmtl M_mirror.001
+Kd 1.000000 1.000000 1.000000
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Pr 0.000000
+Pm 1.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+
+newmtl Minst_Body_MAZ6440RR.001
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Pr 0.000000
+Pm 0.643435
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Body_MAZ6440RR_baseColor.png
+map_Bump Minst_Body_MAZ6440RR_normal.png
+
+newmtl Minst_DSSolid_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_DSSolid_MAZ6440RR_baseColor.png
+map_Bump Minst_DSSolid_MAZ6440RR_normal.png
+
+newmtl Minst_DSTranslucent_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_DSTranslucent_MAZ6440RR_baseColor.png
+map_Bump Minst_DSTranslucent_MAZ6440RR_normal.png
+
+newmtl Minst_Dashboard_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Dashboard_MAZ6440RR_baseColor.png
+map_Bump Minst_Dashboard_MAZ6440RR_normal.png
+
+newmtl Minst_Engine_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Pr 0.100000
+Pm 1.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Engine_MAZ6440RR_baseColor.png
+map_Bump Minst_Engine_MAZ6440RR_normal.png
+
+newmtl Minst_Equipment2021_MiniBuggy.001
+Ks 0.010000 0.010000 0.010000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Equipment2021_MiniBuggy_baseColor.png
+map_Bump Minst_Equipment2021_MiniBuggy_normal.png
+
+newmtl Minst_Equipment_Ssangyong.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Equipment_Ssangyong_baseColor.png
+map_Bump Minst_Equipment_Ssangyong_normal.png
+
+newmtl Minst_FillExtra_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Pr 0.200000
+Pm 1.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_FillExtra_MAZ6440RR_baseColor.png
+map_Bump Minst_FillExtra_MAZ6440RR_normal.png
+
+newmtl Minst_Fill_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Fill_MAZ6440RR_baseColor.png
+map_Bump Minst_Fill_MAZ6440RR_normal.png
+
+newmtl Minst_Glass_MAZ6440RR.001
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Pr 0.000000
+Pm 1.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Glass_MAZ6440RR_baseColor.png
+
+newmtl Minst_InteriorLOD0_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_InteriorLOD0_MAZ6440RR_baseColor.png
+map_Bump Minst_InteriorLOD0_MAZ6440RR_normal.png
+
+newmtl Minst_Mechanics_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Mechanics_MAZ6440RR_baseColor.png
+map_Bump Minst_Mechanics_MAZ6440RR_normal.png
+
+newmtl Minst_Optics_MAZ6440RR.001
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.344256
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Optics_MAZ6440RR_baseColor.png
+map_Bump Minst_Optics_MAZ6440RR_normal.png
+
+newmtl Minst_Seatbelts_Ssangyong.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_Seatbelts_Ssangyong_baseColor.png
+map_Bump Minst_Seatbelts_Ssangyong_normal.png
+
+newmtl Minst_SpareWheels_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_SpareWheels_MAZ6440RR_baseColor.png
+map_Bump Minst_SpareWheels_MAZ6440RR_normal.png
+
+newmtl Minst_Wheels_MAZ6440RR.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.755051
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Minst_SpareWheels_MAZ6440RR_baseColor.png
+map_Bump Minst_SpareWheels_MAZ6440RR_normal.png
+
+newmtl RT_DRIVER_Face.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.858579
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd RT_DRIVER_Face_baseColor.png
+map_Bump RT_DRIVER_Face_normal.png
+
+newmtl RT_DriverSuit.001
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.936754
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd RT_DriverSuit_baseColor.png
+map_Bump RT_DriverSuit_normal.png
+
+newmtl RT_Gloves.001
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.936754
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd RT_Gloves_baseColor.png
+map_Bump RT_Gloves_normal.png
+
+newmtl banda.001
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+Pr 0.826795
+Pm 0.000000
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd banda_baseColor.png
+map_Bump banda_normal.png
