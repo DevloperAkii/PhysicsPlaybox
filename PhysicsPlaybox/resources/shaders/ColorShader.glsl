@@ -39,7 +39,7 @@ layout (std140, binding = 1) uniform Lights {
 
 void main()
 {
-    vec3 lightAmbient = vec3(0.2);
+    vec3 lightAmbient = vec3(0.5);
     vec4 color = vec4(u_Color, 1.0);
 
     // ambient

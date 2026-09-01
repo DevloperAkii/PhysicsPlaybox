@@ -62,6 +62,7 @@ m_GridPipeline
 
 
 	m_ColorShader.Load(RESOURCE_PATH"shaders/ColorShader.glsl");
+	m_TextureShader.Load(RESOURCE_PATH"shaders/TextureShader.glsl");
 	m_GridShader.Load(RESOURCE_PATH"shaders/GridShader.glsl");
 
 	m_Settings.defaultVelocitySolverNbIterations = 4;
@@ -71,38 +72,38 @@ m_GridPipeline
 
 	ImGuiLayer::Init();
 
-	m_Sphere.Load(RESOURCE_PATH"models/Ball.obj");
-	m_Sphere.Setup();
+	//sphere
+	m_Sphere_1.Load(RESOURCE_PATH"models/Sphere.obj");
+	m_Sphere_1.Setup();
+	m_Sphere_2 = m_Sphere_1;
 
-	m_Sphere.SetPosition({ 0.0f, 10.0f, 0.0f });
+	m_Sphere_1.SetPosition({ 0.0f, 10.0f, 0.0f });
+	m_Sphere_1.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::SPHERE);
 
-	reactphysics3d::Vector3 spherePosition = { m_Sphere.GetPosition().x, m_Sphere.GetPosition().y, m_Sphere.GetPosition().z };
-	reactphysics3d::Quaternion sphereRotation = { m_Sphere.GetRotation().x, m_Sphere.GetRotation().y, m_Sphere.GetRotation().z, m_Sphere.GetRotation().w};
+	m_Sphere_2.SetPosition({ 0.0f, 15.0f, 0.0f });
+	m_Sphere_2.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::SPHERE);
 
-	reactphysics3d::Transform sphereTransform = reactphysics3d::Transform(spherePosition, sphereRotation);
-	m_SphereRigidbody = m_PhysicsWorld->createRigidBody(sphereTransform);
-	m_SphereRigidbody->setType(reactphysics3d::BodyType::DYNAMIC);
-
-	m_SphereShape = m_PhysicsCommon.createSphereShape(1.0f);
-	m_SphereColliderTransform = reactphysics3d::Transform::identity();
-	m_SphereCollider = m_SphereRigidbody->addCollider(m_SphereShape, m_SphereColliderTransform);
-
+	//plane
 	m_Plane.Load(RESOURCE_PATH"models/Plane.obj");
 	m_Plane.Setup();
 
-	m_Plane.SetScale(glm::vec3(5.0f));
+	m_Plane.SetScale(glm::vec3(20.0f, 0.1f, 20.0f));
+	m_Plane.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
 
-	reactphysics3d::Vector3 planePosition = { m_Plane.GetPosition().x, m_Plane.GetPosition().y, m_Plane.GetPosition().z };
-	reactphysics3d::Quaternion planeRotation = { m_Plane.GetRotation().x, m_Plane.GetRotation().y, m_Plane.GetRotation().z, m_Plane.GetRotation().w };
+	//sponza
+	m_Sponza.Load(RESOURCE_PATH"models/Sponza/sponza.obj");
+	m_Sponza.Setup();
 
-	reactphysics3d::Transform planeTransform = reactphysics3d::Transform(planePosition, planeRotation);
-	m_PlaneRigidbody = m_PhysicsWorld->createRigidBody(planeTransform);
-	m_PlaneRigidbody->setType(reactphysics3d::BodyType::STATIC);
-	m_PlaneRigidbody->enableGravity(false);
+	m_Sponza.SetScale(glm::vec3(0.1f));
 
-	m_BoxShape = m_PhysicsCommon.createBoxShape({m_Plane.GetScale().x, 0.1f, m_Plane.GetScale().z});
-	m_PlaneCollider = m_PlaneRigidbody->addCollider(m_BoxShape, m_PlaneColliderTransform);
+	//box
+	m_Box.Load(RESOURCE_PATH"models/Cube.obj");
+	m_Box.Setup();
 
+	m_Box.SetPosition({ 2.0f, 1.0f, 0.0f });
+	m_Box.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::BOX);
+
+	//grid
 	m_Grid.Setup();
 
 }
@@ -118,17 +119,17 @@ void Application::Run()
 	{
 		ImGuiLayer::StartFrame();
 
+		float currentTime = m_Window.GetCurrentTime();
+		m_DeltaTime = currentTime - m_LastFrameTime;
+		m_LastFrameTime = currentTime;
+
 		if (!ImGuizmo::IsUsing())
 		{
-			m_Camera.Update(0.01f);
+			m_Camera.Update(m_DeltaTime);
 		}
 
 		m_Renderer.SetPipeline(m_TrianglePipeline);
 		m_Renderer.NewFrame(m_Camera);
-
-		float currentTime = m_Window.GetCurrentTime();
-		m_DeltaTime = currentTime - m_LastFrameTime;
-		m_LastFrameTime = currentTime;
 
 		m_Accumulator += m_DeltaTime;
 
@@ -142,44 +143,24 @@ void Application::Run()
 			}
 
 			// Get the updated position of the body
-			const reactphysics3d::Transform& sphereTransform = m_SphereRigidbody->getTransform();
-			const reactphysics3d::Vector3& spherePosition = sphereTransform.getPosition();
-			m_Sphere.SetPosition({ spherePosition.x, spherePosition.y, spherePosition.z });
-
-			const reactphysics3d::Transform& planeTransform = m_PlaneRigidbody->getTransform();
-			const reactphysics3d::Vector3& planePosition = planeTransform.getPosition();
-			m_Plane.SetPosition({ planePosition.x, planePosition.y, planePosition.z });
+			m_Sphere_1.SyncFromPhysics();
+			m_Sphere_2.SyncFromPhysics();
+			m_Plane.SyncFromPhysics();
+			m_Box.SyncFromPhysics();
 		}
 
-		if (RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Sphere))
-		{
-			// 1. Update the Kinematic Body Transform (Position & Rotation)
-			reactphysics3d::Vector3 newPos(m_Sphere.GetPosition().x, m_Sphere.GetPosition().y, m_Sphere.GetPosition().z);
-			reactphysics3d::Quaternion newRot(m_Sphere.GetRotation().x, m_Sphere.GetRotation().y, m_Sphere.GetRotation().z, m_Sphere.GetRotation().w);
-			reactphysics3d::Transform newTransform(newPos, newRot);
-			m_SphereRigidbody->setTransform(newTransform);
+		RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Box);
 
-			// 2. Update the Box Collider Size
-			// Get the new scale vector from the model (modified by ImGuizmo)
-			glm::vec3 currentScale = m_Sphere.GetScale();
+		m_Sphere_1.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+		m_Sphere_2.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+		m_Plane.UploadUniform({  UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+		m_Box.UploadUniform({  UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
-			// Your base box shape had a thickness of 0.1f (half-extent = 0.05f).
-			// Multiply the base half-extents by the new model scale.
-			reactphysics3d::Vector3 newHalfExtents(
-				currentScale.x,        // Assuming base model extent was 1.0
-				0.05f * currentScale.y, // Maintaining a thin baseline multiplied by scale
-				currentScale.z         // Assuming base model extent was 1.0
-			);
-
-			// Apply the new sizes directly to the shape
-			m_SphereShape->setRadius(glm::length(currentScale) / 2.0f);
-		}
-
-		m_Sphere.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
-		m_Plane.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
-
-		m_Renderer.Sumbit(m_Sphere, m_ColorShader);
-		m_Renderer.Sumbit(m_Plane, m_ColorShader);
+		m_Renderer.Sumbit(m_Sphere_1, m_ColorShader);
+		m_Renderer.Sumbit(m_Sphere_2, m_ColorShader);
+		m_Renderer.Sumbit(m_Plane,  m_ColorShader);
+		m_Renderer.Sumbit(m_Box,  m_ColorShader);
+		m_Renderer.Sumbit(m_Sponza, m_TextureShader);
 
 		ImGui::Begin("Framedata");
 		auto& io = ImGui::GetIO();
@@ -258,6 +239,8 @@ bool Application::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projecti
 		glm::vec3 rotationEulerRadians = glm::radians(rotationEulerDegrees);
 		targetModel.SetRotation(glm::quat(rotationEulerRadians));
 	}
+
+	targetModel.SyncToPhysics();
+
 	return manipulating;
 }
-

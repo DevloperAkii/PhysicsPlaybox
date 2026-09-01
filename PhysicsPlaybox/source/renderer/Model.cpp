@@ -10,8 +10,16 @@ void Model::Load(std::string const& path, bool flipTextures)
 	m_FlipTextures = flipTextures;
 	std::println("[RESOURCE] : Loading Model At Path {}", path);
 	Assimp::Importer importer;
-	const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_TransformUVCoords
-		| aiProcess_ImproveCacheLocality | aiProcess_CalcTangentSpace);
+	const aiScene* scene = importer.ReadFile(path,
+		aiProcess_Triangulate |
+		aiProcess_FlipUVs |
+		aiProcess_TransformUVCoords |
+		aiProcess_ImproveCacheLocality |
+		aiProcess_CalcTangentSpace |
+		aiProcess_FindDegenerates |      // FIX: Added the missing 's'
+		aiProcess_SortByPType |          // Splits non-triangles out of the mesh arrays
+		aiProcess_JoinIdenticalVertices  // Collapses zero-area structures cleanly
+	);
 
 	if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
 	{
@@ -23,9 +31,8 @@ void Model::Load(std::string const& path, bool flipTextures)
 
 	ProcessNode(scene, scene->mRootNode);
 
-	std::vector<Mesh> orignalMeshs = Meshes;
 	Meshes.clear();
-	for (auto& orignalMesh : orignalMeshs)
+	for (auto& orignalMesh : m_RealMeshs)
 	{
 		bool combined = false;
 		for (auto& mesh : Meshes)
@@ -208,6 +215,40 @@ MeshMaterial& Model::GetMaterial(uint32_t index)
 	return *mat;
 }
 
+void Model::InitPhysics(reactphysics3d::PhysicsCommon& physicsCommon,
+	reactphysics3d::PhysicsWorld* physicsWorld,
+	reactphysics3d::BodyType bodyType,
+	PhysicsShapeType shapeType)
+{
+	// 1. Establish initial transformations and create the rigid body
+	reactphysics3d::Vector3 startPos(m_Position.x, m_Position.y, m_Position.z);
+	reactphysics3d::Quaternion startRot(m_Rotation.x, m_Rotation.y, m_Rotation.z, m_Rotation.w);
+	reactphysics3d::Transform transform(startPos, startRot);
+
+	m_Rigidbody = physicsWorld->createRigidBody(transform);
+	m_Rigidbody->setType(bodyType);
+
+	// 2. Allocate the shapes
+	if (shapeType == PhysicsShapeType::BOX) {
+		m_CollisionShape = physicsCommon.createBoxShape({ m_Scale.x, m_Scale.y, m_Scale.z });
+		m_Collider = m_Rigidbody->addCollider(m_CollisionShape, reactphysics3d::Transform::identity());
+	}
+	else if (shapeType == PhysicsShapeType::SPHERE) {
+		m_CollisionShape = physicsCommon.createSphereShape(m_Scale.x);
+		m_Collider = m_Rigidbody->addCollider(m_CollisionShape, reactphysics3d::Transform::identity());
+	}
+	else if (shapeType == PhysicsShapeType::CAPSULE) {
+		m_CollisionShape = physicsCommon.createCapsuleShape(m_Scale.x, m_Scale.y * 2.0f);
+		m_Collider = m_Rigidbody->addCollider(m_CollisionShape, reactphysics3d::Transform::identity());
+	}
+
+	// 3. Automatically compute Moments of Inertia for moving bodies
+	if (bodyType == reactphysics3d::BodyType::DYNAMIC) {
+		m_Rigidbody->updateMassPropertiesFromColliders();
+	}
+}
+
+
 void Model::ProcessNode(const aiScene* scene, aiNode* node)
 {
 	std::string text = "[RESOURCE] : - Processing Node " + std::string(node->mName.C_Str());
@@ -223,7 +264,7 @@ void Model::ProcessNode(const aiScene* scene, aiNode* node)
 	for (int meshIndex = 0; meshIndex < node->mNumMeshes; meshIndex++)
 	{
 		aiMesh* mesh = scene->mMeshes[node->mMeshes[meshIndex]];
-		Meshes.push_back(ProcessMesh(scene, mesh));
+		m_RealMeshs.push_back(ProcessMesh(scene, mesh));
 	}
 	//Afterward processing next child nodes
 	for (int childIndex = 0; childIndex < node->mNumChildren; childIndex++)
@@ -294,7 +335,6 @@ Mesh Model::ProcessMesh(const aiScene* scene, aiMesh* mesh)
 
 	std::println("[RESOURCE] :     --- Loading Material {}", aiMat->GetName().C_Str());
 	LoadMaterialTextures(aiMat, mesh, aiTextureType_DIFFUSE, material, "diffuse_mat");
-	LoadMaterialTextures(aiMat, mesh, aiTextureType_OPACITY, material, "aplha_mat");
 
 	return Mesh(vertices, indices, material.MaterialIndex);
 }
@@ -391,3 +431,57 @@ uint32_t Model::TextureFromFile(std::string const& path)
 
 	return textureID;
 }
+
+
+void Model::SyncFromPhysics()
+{
+	if (!m_Rigidbody) return;
+
+	const reactphysics3d::Transform& transform = m_Rigidbody->getTransform();
+
+	// Sync Position
+	const reactphysics3d::Vector3& pos = transform.getPosition();
+	m_Position = glm::vec3(pos.x, pos.y, pos.z);
+
+	// Sync Rotation (GLM constructor reads w, x, y, z layout context)
+	const reactphysics3d::Quaternion& rot = transform.getOrientation();
+	m_Rotation = glm::quat(rot.w, rot.x, rot.y, rot.z);
+}
+
+void Model::SyncToPhysics()
+{
+	if (!m_Rigidbody || !m_CollisionShape) return;
+
+	// 1. Sync transform positions
+	reactphysics3d::Vector3 pos(m_Position.x, m_Position.y, m_Position.z);
+	reactphysics3d::Quaternion rot(m_Rotation.x, m_Rotation.y, m_Rotation.z, m_Rotation.w);
+	m_Rigidbody->setTransform(reactphysics3d::Transform(pos, rot));
+
+	// 2. Adjust collider size properties on the fly to match ImGuizmo scale updates
+	switch (m_CollisionShape->getName())
+	{
+	case reactphysics3d::CollisionShapeName::BOX: {
+		auto* box = static_cast<reactphysics3d::BoxShape*>(m_CollisionShape);
+		box->setHalfExtents({ m_Scale.x, m_Scale.y, m_Scale.z });
+		break;
+	}
+	case reactphysics3d::CollisionShapeName::SPHERE: {
+		auto* sphere = static_cast<reactphysics3d::SphereShape*>(m_CollisionShape);
+		sphere->setRadius(m_Scale.x);
+		break;
+	}
+	case reactphysics3d::CollisionShapeName::CAPSULE: {
+		auto* capsule = static_cast<reactphysics3d::CapsuleShape*>(m_CollisionShape);
+		capsule->setRadius(m_Scale.x);
+		capsule->setHeight(m_Scale.y * 2.0f);
+		break;
+	}
+	case reactphysics3d::CollisionShapeName::CONVEX_MESH: {
+		auto* mesh = static_cast<reactphysics3d::ConvexMeshShape*>(m_CollisionShape);
+		mesh->setScale({ m_Scale.x, m_Scale.y, m_Scale.z });
+		break;
+	}
+	default: break;
+	}
+}
+

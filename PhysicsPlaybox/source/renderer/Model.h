@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <unordered_map>
+#include <set>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -13,6 +14,7 @@
 #include <ImGuizmo.h>
 
 #include <filesystem>
+#include <reactphysics3d/reactphysics3d.h>
 
 #include "core/ViewportCamera.h"
 #include "Shader.h"
@@ -51,11 +53,26 @@ struct Mesh
 		: Vertices(vertices), Indices(indices), MaterialIndex(materialIndex){}
 };
 
+enum class PhysicsShapeType 
+{
+	BOX,
+	SPHERE,
+	CAPSULE,
+};
+
+// Add to Model class if Meshes is private, or define as a helper:
+struct FlatModelData {
+	std::vector<glm::vec3> Positions;
+	std::vector<uint32_t> Indices;
+};
+
 class Model
 {
 public:
 	void Load(std::string const& path, bool flipTextures = true);
 	void Setup();
+	void SyncFromPhysics();
+	void SyncToPhysics();
 
 	glm::mat4& GetModelMatrix();
 
@@ -63,6 +80,9 @@ public:
 	glm::quat& GetRotation();
 	glm::vec3& GetScale();
 	glm::vec3 GetForward();
+
+	// Clean Getters
+	reactphysics3d::RigidBody* GetRigidbody() {return m_Rigidbody;}
 
 	void SetPosition(glm::vec3 position);
 	void SetScale(glm::vec3 scale);
@@ -73,6 +93,10 @@ public:
 	std::vector<UniformData>& GetUniforms();
 
 	MeshMaterial& GetMaterial(uint32_t index);
+	void InitPhysics(reactphysics3d::PhysicsCommon& physicsCommon,
+		reactphysics3d::PhysicsWorld* physicsWorld,
+		reactphysics3d::BodyType bodyType,
+		PhysicsShapeType shapeType);
 public:
 	std::vector<Mesh> Meshes;
 private:
@@ -85,6 +109,7 @@ private:
 private:
 	std::vector<MeshMaterial> m_Materials;
 	std::vector<UniformData> m_UnifromData;
+	std::vector<Mesh> m_RealMeshs;
 
 	bool m_FlipTextures = false;
 
@@ -95,4 +120,8 @@ private:
 	glm::vec3 m_Scale	 = glm::vec3(1.0f);
 
 	glm::mat4 m_ModelMatrix = glm::mat4(1.0f);
+
+	reactphysics3d::RigidBody* m_Rigidbody = nullptr;
+	reactphysics3d::Collider* m_Collider = nullptr;
+	reactphysics3d::CollisionShape* m_CollisionShape = nullptr;
 };
