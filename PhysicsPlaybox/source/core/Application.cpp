@@ -21,7 +21,7 @@ m_TrianglePipeline
 	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
 	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
 	true,
-	(uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
+	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
 	RenderPipeline::PolygonType::TRIANGLES
 ),
 m_ShadowPipeline
@@ -72,7 +72,7 @@ m_GridPipeline
 	m_UnlitShader.Load(RESOURCE_PATH"shaders/LightCubeShader.glsl");
 	m_GridShader.Load(RESOURCE_PATH"shaders/GridShader.glsl");
 
-	m_Settings.defaultVelocitySolverNbIterations = 4;
+	m_Settings.defaultVelocitySolverNbIterations = 8;
 	m_Settings.isSleepingEnabled = false;
 	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
 	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
@@ -152,64 +152,68 @@ void Application::Run()
 		}
 
 		m_Accumulator += m_DeltaTime;
+		for (int i = 0; i < 25; i++)
+		{
+			// Only step the physics engine when enough real time has accumulated
+			while (m_Accumulator >= m_Timestep)
+			{
+				m_PhysicsWorld->update(m_Timestep);
+				m_Accumulator -= m_Timestep;
+			}
 
-		//for (int i = 0; i < 25; i++)
-		//{
-		//	// Only step the physics engine when enough real time has accumulated
-		//	while (m_Accumulator >= m_Timestep)
-		//	{
-		//		m_PhysicsWorld->update(m_Timestep);
-		//		m_Accumulator -= m_Timestep;
-		//	}
+			// Get the updated position of the body
+			m_Sphere_1.SyncFromPhysics();
+			m_Sphere_2.SyncFromPhysics();
+			m_Plane.SyncFromPhysics();
+			m_Box.SyncFromPhysics();
+			m_DirectionalLightModel.SyncFromPhysics();
+		}
+		
+		////Shadow
+		//m_ShadowCamera.SetPosition(m_DirectionalLightModel.GetPosition());
+		//m_ShadowCamera.SetForward(m_DirectionalLightModel.GetForward());
+		//m_Renderer.SetDirectionalLight({ m_DirectionalLightModel.GetForward() });
 
-		//	// Get the updated position of the body
-		//	m_Sphere_1.SyncFromPhysics();
-		//	m_Sphere_2.SyncFromPhysics();
-		//	m_Plane.SyncFromPhysics();
-		//	m_Box.SyncFromPhysics();
-		//	m_DirectionalLightModel.SyncFromPhysics();
-		//}
+		//m_Renderer.SetPipeline(m_ShadowPipeline);
+		//m_Renderer.NewFrame(m_ShadowCamera);
 
-		m_ShadowCamera.SetPosition(m_DirectionalLightModel.GetPosition());
-		m_ShadowCamera.SetForward(m_DirectionalLightModel.GetForward());
-		m_Renderer.SetDirectionalLight({ m_DirectionalLightModel.GetForward() });
+		//m_Renderer.Sumbit(m_Sphere_1 , m_ColorShader);
+		//m_Renderer.Sumbit(m_Sphere_2 , m_ColorShader);
+		//m_Renderer.Sumbit(m_Plane	 , m_ColorShader);
+		//m_Renderer.Sumbit(m_Box		 , m_ColorShader);
 
-		m_Renderer.SetPipeline(m_ShadowPipeline);
-		m_Renderer.NewFrame(m_ShadowCamera);
+		//m_Renderer.EndFrame();
 
-		m_Renderer.Sumbit(m_Sphere_1, m_ColorShader);
-		m_Renderer.Sumbit(m_Sphere_2, m_ColorShader);
-		m_Renderer.Sumbit(m_Plane, m_ColorShader);
-		m_Renderer.Sumbit(m_Box, m_ColorShader);
-		m_Renderer.Sumbit(m_DirectionalLightModel, m_UnlitShader);
+		//grid
+		m_Renderer.SetPipeline(m_GridPipeline);
+		m_Renderer.NewFrame(m_Camera);
+
+		m_Renderer.Sumbit(m_Grid, m_GridShader);
 
 		m_Renderer.EndFrame();
 
-
+		//scene
 		m_Renderer.SetPipeline(m_TrianglePipeline);
 		m_Renderer.NewFrame(m_Camera);
 
 		RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_DirectionalLightModel);
 
-		m_Renderer.Sumbit(m_Sphere_1, m_ColorShader);
-		m_Renderer.Sumbit(m_Sphere_2, m_ColorShader);
-		m_Renderer.Sumbit(m_Plane,  m_ColorShader);
-		m_Renderer.Sumbit(m_Box,  m_ColorShader);
-		m_Renderer.Sumbit(m_DirectionalLightModel, m_UnlitShader);
-		m_Renderer.Sumbit(m_Sponza, m_TextureShader);
+		m_Renderer.Sumbit(m_Sphere_1			  , m_ColorShader);
+		m_Renderer.Sumbit(m_Sphere_2			  , m_ColorShader);
+		m_Renderer.Sumbit(m_Plane				  , m_ColorShader);
+		m_Renderer.Sumbit(m_Box					  , m_ColorShader);
+		m_Renderer.Sumbit(m_DirectionalLightModel , m_UnlitShader);
+
+		m_Renderer.Sumbit(m_Sponza				  , m_TextureShader);
+
+		m_Renderer.EndFrame();
+	
 
 		ImGui::Begin("Framedata");
 		auto& io = ImGui::GetIO();
 		ImGui::Text("FPS %.1f", io.Framerate);
 		ImGui::Image((void*)(intptr_t)(m_ShadowFramebuffer.GetTexture()), ImVec2(200, 200));
 		ImGui::End();
-
-		m_Renderer.EndFrame();
-
-		m_Renderer.SetPipeline(m_GridPipeline);
-		m_Renderer.Sumbit(m_Grid, m_GridShader);
-
-		m_Renderer.EndFrame();
 
 		ImGuiLayer::EndFrame();
 

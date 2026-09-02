@@ -69,6 +69,7 @@ void Renderer::NewFrame(Camera& camera)
 	glClear((uint32_t)m_CurrentPipeline->Bit);
 
 	m_OpaqueObjectRenderCommands.clear();
+	m_TransparentObjectRenderCommands.clear();
 }
 
 void Renderer::Sumbit(Model& model, Shader& shader)
