@@ -26,7 +26,10 @@ private:
 	Input m_Input;
 	Renderer m_Renderer;
 	Framebuffer m_Framebuffer;
+	Framebuffer m_ShadowFramebuffer;
+
 	RenderPipeline m_TrianglePipeline;
+	RenderPipeline m_ShadowPipeline;
 	RenderPipeline m_GridPipeline;
 
 	reactphysics3d::PhysicsCommon m_PhysicsCommon;
@@ -34,9 +37,11 @@ private:
 	reactphysics3d::PhysicsWorld::WorldSettings m_Settings;
 
 	ViewportCamera m_Camera = ViewportCamera(m_Framebuffer);
+	ViewportCamera m_ShadowCamera = ViewportCamera(m_ShadowFramebuffer);
 
 	Shader m_ColorShader;
 	Shader m_TextureShader;
+	Shader m_UnlitShader;
 	Shader m_GridShader;
 
 	Model m_Sphere_1;
@@ -44,10 +49,9 @@ private:
 	Model m_Plane;
 	Model m_Sponza;
 	Model m_Box;
+	Model m_DirectionalLightModel;
 
 	Grid m_Grid;
-
-	glm::vec3 m_LightPos = glm::vec3(0.0f, 10.0f, 0.0f);
 
 	ImGuizmo::OPERATION m_CurrentOperation = ImGuizmo::TRANSLATE;
 	ImGuizmo::MODE m_CurrentMode = ImGuizmo::WORLD;

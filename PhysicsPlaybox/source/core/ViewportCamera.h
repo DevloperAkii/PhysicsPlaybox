@@ -15,7 +15,11 @@ public:
 	virtual glm::mat4& GetViewMatrix() override;
 	virtual glm::mat4& GetProjectionMatrix() override;
 	virtual glm::vec4  GetBackgroundColor() override;
+	virtual Framebuffer& GetFramebuffer() override;
 	virtual void Update(float deltaTime) override;
+
+	void SetPosition(glm::vec3 newPosition);
+	void SetForward(glm::vec3 newForward);
 
 	void SetBackgroundColor(glm::vec4 newColor);
 	bool IsMoving();

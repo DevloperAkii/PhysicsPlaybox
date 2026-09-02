@@ -88,17 +88,15 @@ struct RenderPipeline
 	BlendData Blend;
 	bool CullFace;
 
-	Framebuffer& FrameBuffer;
-
-	RenderPipeline(Framebuffer& framebuffer , DepthData depth, BlendData blend, bool Cullface = false,
+	RenderPipeline(DepthData depth, BlendData blend, bool Cullface = false,
 		uint32_t bit = (uint32_t)BitField::COLOR_BUFFER_BIT | (uint32_t)BitField::DEPTH_BUFFER_BIT, PolygonType polygon = PolygonType::TRIANGLES
-		) : Bit(bit), Polygon(polygon), Depth(depth), Blend(blend), CullFace(Cullface), FrameBuffer(framebuffer) { }
+		) : Bit(bit), Polygon(polygon), Depth(depth), Blend(blend), CullFace(Cullface) { }
 };
 
 struct alignas(16) DirectionalLight
 {
 	glm::vec3 Direction;
-	float padding;
+	float positionPadding;
 };
 
 struct CameraBlock 
@@ -135,6 +133,7 @@ public:
 	void NewFrame(Camera& camera);
 	void Sumbit(Model& model, Shader& shader);
 	void Sumbit(Grid& grid, Shader& shader);
+	void Sumbit(RenderCommand& command);
 	void EndFrame();
 private:
 	void DrawCommand(RenderCommand cmd);

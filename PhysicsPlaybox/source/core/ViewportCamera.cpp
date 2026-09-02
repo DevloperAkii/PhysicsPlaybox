@@ -36,9 +36,26 @@ void ViewportCamera::Update(float deltaTime)
     UpdateCameraVector();
 }
 
+void ViewportCamera::SetPosition(glm::vec3 newPosition)
+{
+	m_Position = newPosition;
+	UpdateCameraVector();
+}
+
+void ViewportCamera::SetForward(glm::vec3 newForward)
+{
+    m_Front = newForward;
+    UpdateCameraVector();
+}
+
 glm::vec4 ViewportCamera::GetBackgroundColor()
 {
     return m_ClearColor;
+}
+
+Framebuffer& ViewportCamera::GetFramebuffer()
+{
+    return m_Framebuffer;
 }
 
 void ViewportCamera::SetBackgroundColor(glm::vec4 newColor)

@@ -22,9 +22,6 @@ void Renderer::SetPipeline(RenderPipeline& pipeline)
 {
 	m_CurrentPipeline = &pipeline;
 
-	glm::vec2& framebufferSize = m_CurrentPipeline->FrameBuffer.GetFramebufferSize();
-	glViewport(0, 0, framebufferSize.x, framebufferSize.y);
-
 	if (m_CurrentPipeline->Depth.EnableDepth)
 	{
 		glEnable(GL_DEPTH_TEST);
@@ -47,8 +44,6 @@ void Renderer::SetPipeline(RenderPipeline& pipeline)
 
 	if (m_CurrentPipeline->CullFace) glEnable(GL_CULL_FACE);
 	else glDisable(GL_CULL_FACE);
-
-	glClear((uint32_t)m_CurrentPipeline->Bit);
 }
 
 void Renderer::SetDirectionalLight(DirectionalLight light)
@@ -63,8 +58,15 @@ void Renderer::NewFrame(Camera& camera)
 	m_CameraBlock.Matrix.ProjectionMatrix = camera.GetProjectionMatrix();
 	m_CameraBlock.Matrix.ViewMatrix = camera.GetViewMatrix();
 
+	Framebuffer& framebuffer = camera.GetFramebuffer();
+	framebuffer.Bind();
+
+	glm::vec2& framebufferSize = framebuffer.GetFramebufferSize();
+	glViewport(0, 0, framebufferSize.x, framebufferSize.y);
+
 	glm::vec4 color = camera.GetBackgroundColor();
 	glClearColor(color.r, color.g, color.b, color.a);
+	glClear((uint32_t)m_CurrentPipeline->Bit);
 
 	m_OpaqueObjectRenderCommands.clear();
 }
@@ -106,6 +108,11 @@ void Renderer::Sumbit(Grid& grid, Shader& shader)
 
 	cmd.Lit = false;
 	m_OpaqueObjectRenderCommands.push_back(cmd);
+}
+
+void Renderer::Sumbit(RenderCommand& command)
+{
+	m_OpaqueObjectRenderCommands.push_back(command);
 }
 
 
