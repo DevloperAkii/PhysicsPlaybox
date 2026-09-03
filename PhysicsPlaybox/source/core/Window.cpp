@@ -73,8 +73,8 @@ uint32_t& Window::GetHeight()
 
 void Window::Update() 
 {
-	glfwPollEvents();
 	glfwSwapBuffers(m_Handle);
+	glfwPollEvents();
 }
 
 void Window::SetVSync(bool sync)

@@ -9,6 +9,8 @@
 #include "Model.h"
 #include "Grid.h"
 
+uint32_t glCheckError_(const char* file, int line);
+
 struct Texture 
 {
 	std::string Name = "";

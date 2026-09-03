@@ -15,13 +15,13 @@
 #include <imgui/imgui.h>
 #include <ImGuizmo.h>
 
-Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_Framebuffer({ 1280.0f, 720.0f }), m_ShadowFramebuffer({ 1024.0f, 1024.0f }),
+Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_DefaultFramebuffer({ 1280.0f, 720.0f }), m_ShadowFramebuffer({ 1080.0f, 1080.0f }),
 m_TrianglePipeline
 (
 	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
 	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
 	true,
-	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
+	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT,
 	RenderPipeline::PolygonType::TRIANGLES
 ),
 m_ShadowPipeline
@@ -30,14 +30,6 @@ m_ShadowPipeline
 	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
 	true,
 	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
-	RenderPipeline::PolygonType::TRIANGLES
-),
-m_GridPipeline
-(
-	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LEQUAL),
-	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
-	false,
-	(uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
 	RenderPipeline::PolygonType::TRIANGLES
 )
 {
@@ -59,89 +51,99 @@ m_GridPipeline
 		});
 	m_Window.SetWindowResizeEvent([&](int width, int height)
 		{
-			m_Framebuffer.SetFramebufferSize({ (float)width, (float)height });
+			m_DefaultFramebuffer.SetFramebufferSize({ (float)width, (float)height });
 		});
 	m_Window.SetWindowCloseEvent([&]()
 		{
 			m_Running = false;
 		});
 
-
-	m_ColorShader.Load(RESOURCE_PATH"shaders/ColorShader.glsl");
 	m_TextureShader.Load(RESOURCE_PATH"shaders/TextureShader.glsl");
-	m_UnlitShader.Load(RESOURCE_PATH"shaders/LightCubeShader.glsl");
-	m_GridShader.Load(RESOURCE_PATH"shaders/GridShader.glsl");
-
-	m_Settings.defaultVelocitySolverNbIterations = 8;
-	m_Settings.isSleepingEnabled = false;
-	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
-	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
+	m_ColorShader.Load(RESOURCE_PATH"shaders/ColorShader.glsl");
+	m_DepthShader.Load(RESOURCE_PATH"shaders/DepthShader.glsl");
+	m_DepthQuadShader.Load(RESOURCE_PATH"shaders/DepthQuadShader.glsl");
 
 	ImGuiLayer::Init();
-
-	//sphere 1
-	m_Sphere_1.Load(RESOURCE_PATH"models/Sphere.obj");
-	m_Sphere_1.Setup();
-	m_Sphere_2 = m_Sphere_1;
-
-	m_Sphere_1.SetPosition({ 0.0f, 10.0f, 0.0f });
-	m_Sphere_1.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::SPHERE);
-	m_Sphere_1.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
-
-	//sphere 2
-	m_Sphere_2.SetPosition({ 0.0f, 15.0f, 0.0f });
-	m_Sphere_2.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::SPHERE);
-	m_Sphere_2.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	//plane
 	m_Plane.Load(RESOURCE_PATH"models/Plane.obj");
 	m_Plane.Setup();
 
-	m_Plane.SetScale(glm::vec3(40.0f, 0.1f, 40.0f));
-	m_Plane.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
+	m_Plane.SetScale(glm::vec3(10.0f));
 	m_Plane.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
-	//sponza
-	//m_Sponza.Load(RESOURCE_PATH"models/Sponza/sponza.obj");
-	m_Sponza.Setup();
-
-	m_Sponza.SetScale(glm::vec3(0.1f));
-
 	//box
-	m_Box.Load(RESOURCE_PATH"models/Cube.obj");
+	m_Box.Load(RESOURCE_PATH"models/Box/Cube.obj");
 	m_Box.Setup();
 
-	m_Box.SetPosition({ 2.0f, 1.0f, 0.0f });
-	m_Box.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::BOX);
-	m_Box.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+	m_Box.SetPosition({ 0.0f, 1.0f, 0.0f });
 
-	//grid
-	m_Grid.Setup();
+	//light
+	m_Light.Load(RESOURCE_PATH"models/Sunlight.obj");
+	m_Light.Setup();
 
-	//light 
-	m_DirectionalLightModel.Load(RESOURCE_PATH"models/Sunlight.obj");
-	m_DirectionalLightModel.Setup();
+	m_Light.SetPosition({ 0.0f, 6.0f, 0.0f });
+	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
-	m_DirectionalLightModel.SetPosition(glm::vec3(0.0f, 10.0f, 0.0f));
-	m_DirectionalLightModel.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
-	m_DirectionalLightModel.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
-
-	//shadow map framebuffer
 	m_ShadowFramebuffer.Setup(Framebuffer::AttachmentType::DEPTH_ATTACHMENT, Framebuffer::TextureFormat::DEPTH_COMPONENT);
 
+	//quad
+	std::vector<float> normalizeQuadVertices = 
+	{
+		// positions   // texCoords
+		-1.0f,  1.0f,  0.0f, 1.0f,
+		-1.0f, -1.0f,  0.0f, 0.0f,
+		 1.0f, -1.0f,  1.0f, 0.0f,
+		 1.0f,  1.0f,  1.0f, 1.0f
+	};
+
+	std::vector<uint32_t> normalizeQuadIndices =
+	{
+		0, 1, 2,
+		0, 2, 3 
+	};
+
+	glGenVertexArrays(1, &m_NormalizedQuad.VertexArray);
+	glBindVertexArray(m_NormalizedQuad.VertexArray);
+
+	uint32_t sphereVertexObject = 0;
+
+	glGenBuffers(1, &sphereVertexObject);
+	glBindBuffer(GL_ARRAY_BUFFER, sphereVertexObject);
+
+	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * normalizeQuadVertices.size(), normalizeQuadVertices.data(), GL_STATIC_DRAW);
+
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 4, (const void*)0);
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 4, (const void*)(sizeof(float) * 2));
+
+	uint32_t sphereIndicesObject = 0;
+	glGenBuffers(1, &sphereIndicesObject);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sphereIndicesObject);
+
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(uint32_t) * normalizeQuadIndices.size(), normalizeQuadIndices.data(), GL_STATIC_DRAW);
+
+	glBindVertexArray(0);
+
+	m_NormalizedQuad.VertexCount = (uint32_t)normalizeQuadVertices.size();
+	m_NormalizedQuad.IndiceCount = (uint32_t)normalizeQuadIndices.size();
+
+	m_NormalizedQuad.Shader = &m_DepthQuadShader;
+	m_NormalizedQuad.Lit = false;
+
+	m_NormalizedQuad.Textures.push_back({ "depthMap", m_ShadowFramebuffer.GetTexture() });
 }
 
 Application::~Application()
 {
-	m_PhysicsCommon.destroyPhysicsWorld(m_PhysicsWorld);
+
 }
 
 void Application::Run()
 {
 	while (m_Running)
 	{
-		ImGuiLayer::StartFrame();
-
 		float currentTime = m_Window.GetCurrentTime();
 		m_DeltaTime = currentTime - m_LastFrameTime;
 		m_LastFrameTime = currentTime;
@@ -149,70 +151,56 @@ void Application::Run()
 		if (!ImGuizmo::IsUsing())
 		{
 			m_Camera.Update(m_DeltaTime);
+			m_ShadowCamera.Update(m_DeltaTime);
 		}
 
-		m_Accumulator += m_DeltaTime;
-		for (int i = 0; i < 25; i++)
-		{
-			// Only step the physics engine when enough real time has accumulated
-			while (m_Accumulator >= m_Timestep)
-			{
-				m_PhysicsWorld->update(m_Timestep);
-				m_Accumulator -= m_Timestep;
-			}
+		m_ShadowCamera.SetPosition(m_Light.GetPosition());
+		m_ShadowCamera.SetRotation(m_Light.GetRotation());
 
-			// Get the updated position of the body
-			m_Sphere_1.SyncFromPhysics();
-			m_Sphere_2.SyncFromPhysics();
-			m_Plane.SyncFromPhysics();
-			m_Box.SyncFromPhysics();
-			m_DirectionalLightModel.SyncFromPhysics();
-		}
-		
-		////Shadow
-		//m_ShadowCamera.SetPosition(m_DirectionalLightModel.GetPosition());
-		//m_ShadowCamera.SetForward(m_DirectionalLightModel.GetForward());
-		//m_Renderer.SetDirectionalLight({ m_DirectionalLightModel.GetForward() });
+		m_Renderer.SetDirectionalLight({ glm::normalize(m_Light.GetForward()) });
 
-		//m_Renderer.SetPipeline(m_ShadowPipeline);
-		//m_Renderer.NewFrame(m_ShadowCamera);
+		glm::mat4 lightProjection, lightView;
+		glm::mat4 lightSpaceMatrix;
+		glm::vec3 lightPos(-2.0f, 4.0f, -1.0f);
+		float near_plane = 1.0f, far_plane = 7.5f;
+		lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, near_plane, far_plane);
+		lightView = glm::lookAt(lightPos, glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
+		lightSpaceMatrix = lightProjection * lightView;
 
-		//m_Renderer.Sumbit(m_Sphere_1 , m_ColorShader);
-		//m_Renderer.Sumbit(m_Sphere_2 , m_ColorShader);
-		//m_Renderer.Sumbit(m_Plane	 , m_ColorShader);
-		//m_Renderer.Sumbit(m_Box		 , m_ColorShader);
+		m_Box.UploadUniform({ UniformType::Mat4, "lightSpaceMatrix" , lightSpaceMatrix });
+		m_Plane.UploadUniform({ UniformType::Mat4, "lightSpaceMatrix" , lightSpaceMatrix });
 
-		//m_Renderer.EndFrame();
+		//shadow pass
+		m_Renderer.NewFrame(m_ShadowCamera);
+		m_Renderer.SetPipeline(m_ShadowPipeline);
 
-		//grid
-		m_Renderer.SetPipeline(m_GridPipeline);
-		m_Renderer.NewFrame(m_Camera);
+		m_Renderer.Sumbit(m_Plane , m_DepthShader);
 
-		m_Renderer.Sumbit(m_Grid, m_GridShader);
+		m_Box.SetPosition({ 0.0f,  2.5f,  0.0f });
+		m_Renderer.Sumbit(m_Box, m_DepthShader);
 
 		m_Renderer.EndFrame();
 
-		//scene
+		//scene pass
+		m_Renderer.NewFrame(m_Camera);
 		m_Renderer.SetPipeline(m_TrianglePipeline);
-		m_Renderer.NewFrame(m_Camera);
 
-		RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_DirectionalLightModel);
+		m_NormalizedQuad.Uniforms.push_back({ UniformType::Float, "near_plane", near_plane });
+		m_NormalizedQuad.Uniforms.push_back({ UniformType::Float, "far_plane", far_plane });
 
-		m_Renderer.Sumbit(m_Sphere_1			  , m_ColorShader);
-		m_Renderer.Sumbit(m_Sphere_2			  , m_ColorShader);
-		m_Renderer.Sumbit(m_Plane				  , m_ColorShader);
-		m_Renderer.Sumbit(m_Box					  , m_ColorShader);
-		m_Renderer.Sumbit(m_DirectionalLightModel , m_UnlitShader);
-
-		m_Renderer.Sumbit(m_Sponza				  , m_TextureShader);
+		m_Renderer.Sumbit(m_NormalizedQuad);
 
 		m_Renderer.EndFrame();
-	
+		m_NormalizedQuad.Uniforms.clear();
 
+		ImGuiLayer::StartFrame();
+
+		//RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Light);
+		
 		ImGui::Begin("Framedata");
 		auto& io = ImGui::GetIO();
 		ImGui::Text("FPS %.1f", io.Framerate);
-		ImGui::Image((void*)(intptr_t)(m_ShadowFramebuffer.GetTexture()), ImVec2(200, 200));
+		//ImGui::Image((void*)(intptr_t)m_ShadowFramebuffer.GetTexture(), ImVec2(256, 256));
 		ImGui::End();
 
 		ImGuiLayer::EndFrame();
@@ -244,8 +232,15 @@ bool Application::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projecti
 
 		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_X))
 		{
-			if (m_CurrentMode == ImGuizmo::LOCAL) m_CurrentMode = ImGuizmo::WORLD;
-			if (m_CurrentMode == ImGuizmo::WORLD) m_CurrentMode = ImGuizmo::LOCAL;
+			switch (m_CurrentMode) 
+			{
+				case ImGuizmo::LOCAL:
+					m_CurrentMode = ImGuizmo::WORLD;
+					break;
+				case ImGuizmo::WORLD:
+					m_CurrentMode = ImGuizmo::LOCAL;
+					break;
+			}
 		}
 	}
 

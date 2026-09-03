@@ -1,16 +1,39 @@
 #include "Renderer.h"
 
 #include <print>
+#include <GLFW/glfw3.h>
+
+uint32_t glCheckError_(const char* file, int line)
+{
+	GLenum errorCode;
+	while ((errorCode = glGetError()) != GL_NO_ERROR)
+	{
+		std::string error;
+		switch (errorCode)
+		{
+		case GL_INVALID_ENUM:                  error = "INVALID_ENUM"; break;
+		case GL_INVALID_VALUE:                 error = "INVALID_VALUE"; break;
+		case GL_INVALID_OPERATION:             error = "INVALID_OPERATION"; break;
+		case GL_STACK_OVERFLOW:                error = "STACK_OVERFLOW"; break;
+		case GL_STACK_UNDERFLOW:               error = "STACK_UNDERFLOW"; break;
+		case GL_OUT_OF_MEMORY:                 error = "OUT_OF_MEMORY"; break;
+		case GL_INVALID_FRAMEBUFFER_OPERATION: error = "INVALID_FRAMEBUFFER_OPERATION"; break;
+		}
+		std::println("{} | {} | {}", error, file, line);
+	}
+	return errorCode;
+}
+#define glCheckError() glCheckError_(__FILE__, __LINE__) 
 
 Renderer::Renderer()
 {
-	glGenBuffers(1, &m_CameraBlock.CameraUniformBuffer);
-	glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBlock.CameraUniformBuffer);
-	glBufferData(GL_UNIFORM_BUFFER, sizeof(CameraBlock::CameraMatrix), nullptr, GL_DYNAMIC_DRAW);
+	glGenBuffers(1, &m_CameraBlock.CameraUniformBuffer); glCheckError();
+	glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBlock.CameraUniformBuffer); glCheckError();
+	glBufferData(GL_UNIFORM_BUFFER, sizeof(CameraBlock::CameraMatrix), nullptr, GL_DYNAMIC_DRAW); glCheckError();
 
-	glGenBuffers(1, &m_LightBlock.LightUniformBuffer);
-	glBindBuffer(GL_UNIFORM_BUFFER, m_LightBlock.LightUniformBuffer);
-	glBufferData(GL_UNIFORM_BUFFER, sizeof(LightBlock::LightData), nullptr, GL_DYNAMIC_DRAW);
+	glGenBuffers(1, &m_LightBlock.LightUniformBuffer); glCheckError();
+	glBindBuffer(GL_UNIFORM_BUFFER, m_LightBlock.LightUniformBuffer); glCheckError();
+	glBufferData(GL_UNIFORM_BUFFER, sizeof(LightBlock::LightData), nullptr, GL_DYNAMIC_DRAW); glCheckError();
 }
 
 Renderer::~Renderer()
@@ -20,30 +43,31 @@ Renderer::~Renderer()
 
 void Renderer::SetPipeline(RenderPipeline& pipeline)
 {
-	m_CurrentPipeline = &pipeline;
+	if(m_CurrentPipeline == &pipeline) return;
 
+	m_CurrentPipeline = &pipeline;
 	if (m_CurrentPipeline->Depth.EnableDepth)
 	{
-		glEnable(GL_DEPTH_TEST);
-		glDepthFunc((uint32_t)m_CurrentPipeline->Depth.Function);
+		glEnable(GL_DEPTH_TEST); glCheckError();
+		glDepthFunc((uint32_t)m_CurrentPipeline->Depth.Function); glCheckError();
 	}
 	else
 	{
-		glDisable(GL_DEPTH_TEST);
+		glDisable(GL_DEPTH_TEST); glCheckError();
 	}
 
 	if (m_CurrentPipeline->Blend.EnableBlending)
 	{
-		glEnable(GL_BLEND);
-		glBlendFunc((uint32_t)m_CurrentPipeline->Blend.SFactor, (uint32_t)m_CurrentPipeline->Blend.FFactor);
+		glEnable(GL_BLEND); glCheckError();
+		glBlendFunc((uint32_t)m_CurrentPipeline->Blend.SFactor, (uint32_t)m_CurrentPipeline->Blend.FFactor); glCheckError();
 	}
 	else
 	{
-		glDisable(GL_BLEND);
+		glDisable(GL_BLEND); glCheckError();
 	}
 
-	if (m_CurrentPipeline->CullFace) glEnable(GL_CULL_FACE);
-	else glDisable(GL_CULL_FACE);
+	if (m_CurrentPipeline->CullFace) {glEnable(GL_CULL_FACE); glCheckError();	}
+	else {glDisable(GL_CULL_FACE); glCheckError();}
 }
 
 void Renderer::SetDirectionalLight(DirectionalLight light)
@@ -59,14 +83,14 @@ void Renderer::NewFrame(Camera& camera)
 	m_CameraBlock.Matrix.ViewMatrix = camera.GetViewMatrix();
 
 	Framebuffer& framebuffer = camera.GetFramebuffer();
+	glm::vec2& framebufferSize = framebuffer.GetFramebufferSize();
+	glViewport(0, 0, framebufferSize.x, framebufferSize.y); glCheckError();
+
 	framebuffer.Bind();
 
-	glm::vec2& framebufferSize = framebuffer.GetFramebufferSize();
-	glViewport(0, 0, framebufferSize.x, framebufferSize.y);
-
 	glm::vec4 color = camera.GetBackgroundColor();
-	glClearColor(color.r, color.g, color.b, color.a);
-	glClear((uint32_t)m_CurrentPipeline->Bit);
+	glClearColor(color.r, color.g, color.b, color.a); glCheckError();
+	glClear((uint32_t)m_CurrentPipeline->Bit); glCheckError();
 
 	m_OpaqueObjectRenderCommands.clear();
 	m_TransparentObjectRenderCommands.clear();
@@ -121,30 +145,29 @@ void Renderer::EndFrame()
 {
 	if (!m_CurrentPipeline) return;
 
+	// Upload Camera Data
+	glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBlock.CameraUniformBuffer); glCheckError();
+	glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(CameraBlock::CameraMatrix), &m_CameraBlock.Matrix); glCheckError();
+	glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_CameraBlock.CameraUniformBuffer); glCheckError();
+
+	// Upload Light Data 
+	glBindBuffer(GL_UNIFORM_BUFFER, m_LightBlock.LightUniformBuffer); glCheckError();
+	glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(LightBlock::LightData), &m_LightBlock.Lights); glCheckError();
+	glBindBufferBase(GL_UNIFORM_BUFFER, 1, m_LightBlock.LightUniformBuffer); glCheckError();
+
+	// Safely unbind from the active state machine target
+	glBindBuffer(GL_UNIFORM_BUFFER, 0); glCheckError();
+
 	Shader* currentShader = nullptr;
 
 	for (auto& cmd : m_OpaqueObjectRenderCommands) 
 	{
-		glBindVertexArray(cmd.VertexArray);
+		glBindVertexArray(cmd.VertexArray); glCheckError();
 
 		if (currentShader != cmd.Shader) 
 		{
 			currentShader = cmd.Shader;
 			currentShader->Bind();
-
-			glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBlock.CameraUniformBuffer);
-
-			glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_CameraBlock.CameraUniformBuffer);
-			glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(CameraBlock::CameraMatrix), &m_CameraBlock.Matrix);
-
-			if (cmd.Lit) 
-			{
-				glBindBuffer(GL_UNIFORM_BUFFER, m_LightBlock.LightUniformBuffer);
-
-				glBindBufferBase(GL_UNIFORM_BUFFER, 1, m_LightBlock.LightUniformBuffer);
-				glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(LightBlock::LightData), &m_LightBlock.Lights);
-				glBindBuffer(GL_UNIFORM_BUFFER, 0);
-			}
 		}
 		DrawCommand(cmd);
 	}
@@ -157,14 +180,22 @@ void Renderer::DrawCommand(RenderCommand cmd)
 	uint32_t samplerCount = 0;
 	for (auto& texture : cmd.Textures)
 	{
-		glActiveTexture(GL_TEXTURE0 + samplerCount);
-		glBindTexture(GL_TEXTURE_2D, texture.ID);
-		cmd.Shader->SetUniform({ UniformType::Int, texture.Name });
+		glActiveTexture(GL_TEXTURE0 + samplerCount); glCheckError();
+		glBindTexture(GL_TEXTURE_2D, texture.ID); glCheckError();
+		cmd.Shader->SetUniform({ UniformType::Int, texture.Name, (int)samplerCount });
 		samplerCount++;
 	}
 
-	if (cmd.IndiceCount) glDrawElements((uint32_t)m_CurrentPipeline->Polygon, cmd.IndiceCount, GL_UNSIGNED_INT, nullptr);
-	else glDrawArrays((uint32_t)m_CurrentPipeline->Polygon, 0, cmd.VertexCount);
+	if (cmd.IndiceCount) 
+	{
+		glDrawElements((uint32_t)m_CurrentPipeline->Polygon, cmd.IndiceCount, GL_UNSIGNED_INT, nullptr);
+		glCheckError();
+	}
+	else 
+	{
+		glDrawArrays((uint32_t)m_CurrentPipeline->Polygon, 0, cmd.VertexCount);
+		glCheckError();
+	}
 
-	glActiveTexture(GL_TEXTURE0);
+	glActiveTexture(GL_TEXTURE0); glCheckError();
 }

@@ -90,6 +90,7 @@ public:
 	void Rotate(float angle, glm::vec3 axis);
 
 	void UploadUniform(UniformData uniformData);
+	void ClearUniforms();
 	std::vector<UniformData>& GetUniforms();
 
 	MeshMaterial& GetMaterial(uint32_t index);

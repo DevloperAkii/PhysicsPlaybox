@@ -7,6 +7,10 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <print>
 
+#include "Renderer.h"
+
+#define glCheckError() glCheckError_(__FILE__, __LINE__) 
+
 Shader::Shader()
 {
 }
@@ -18,12 +22,12 @@ Shader::~Shader()
 
 void Shader::Bind()
 {
-	glUseProgram(m_ShaderHandel);
+	glUseProgram(m_ShaderHandel); glCheckError();
 }
 
 void Shader::UnBind()
 {
-	glUseProgram(0);
+	glUseProgram(0); glCheckError();
 }
 
 void Shader::Load(std::string const& shaderPath)
@@ -41,28 +45,28 @@ void Shader::SetUniform(UniformType uniformType, std::string name, UniformValue 
 		if (std::holds_alternative<int>(value))
 		{
 			int i = std::get<int>(value);
-			glUniform1i(GetUnifromLocation(name), i);
+			glUniform1i(GetUnifromLocation(name), i); glCheckError();
 		}
 		break;
 	case UniformType::Float:
 		if (std::holds_alternative<float>(value))
 		{
 			float f = std::get<float>(value);
-			glUniform1f(GetUnifromLocation(name), f);
+			glUniform1f(GetUnifromLocation(name), f); glCheckError();
 		}
 		break;
 	case UniformType::Vec2:
 		if (std::holds_alternative<glm::vec2>(value))
 		{
 			glm::vec2 vec2 = std::get<glm::vec2>(value);
-			glUniform2f(GetUnifromLocation(name), vec2.x, vec2.y);
+			glUniform2f(GetUnifromLocation(name), vec2.x, vec2.y); glCheckError();
 		}
 		break;
 	case UniformType::Vec3:
 		if (std::holds_alternative<glm::vec3>(value))
 		{
 			glm::vec3 vec3 = std::get<glm::vec3>(value);
-			glUniform3f(GetUnifromLocation(name), vec3.x, vec3.y, vec3.z);
+			glUniform3f(GetUnifromLocation(name), vec3.x, vec3.y, vec3.z); glCheckError();
 		}
 		break;
 	case UniformType::Vec4:
@@ -75,7 +79,7 @@ void Shader::SetUniform(UniformType uniformType, std::string name, UniformValue 
 	case UniformType::Mat4:
 		if (std::holds_alternative<glm::mat4>(value))
 		{
-			glUniformMatrix4fv(GetUnifromLocation(name), 1, GL_FALSE, glm::value_ptr(std::get<glm::mat4>(value)));
+			glUniformMatrix4fv(GetUnifromLocation(name), 1, GL_FALSE, glm::value_ptr(std::get<glm::mat4>(value))); glCheckError();
 		}
 		break;
 	}
@@ -163,36 +167,36 @@ Shader::ShaderData Shader::CompileOpenGLShader(const std::string shaderFile)
 	int result;
 	ShaderData data;
 
-	data.vertexShader = glCreateShader(GL_VERTEX_SHADER);
+	data.vertexShader = glCreateShader(GL_VERTEX_SHADER); glCheckError();
 	const char* src = vertexShaderSource.c_str();
-	glShaderSource(data.vertexShader, 1, &src, nullptr);
-	glCompileShader(data.vertexShader);
+	glShaderSource(data.vertexShader, 1, &src, nullptr); glCheckError();
+	glCompileShader(data.vertexShader); glCheckError();
 
-	(glGetShaderiv(data.vertexShader, GL_COMPILE_STATUS, &result));
+	(glGetShaderiv(data.vertexShader, GL_COMPILE_STATUS, &result)); glCheckError();
 	if (result == GL_FALSE) {
 		int lenght;
-		glGetShaderiv(data.vertexShader, GL_INFO_LOG_LENGTH, &lenght);
+		glGetShaderiv(data.vertexShader, GL_INFO_LOG_LENGTH, &lenght); glCheckError();
 		char* message = (char*)(alloca(lenght * sizeof(char)));
-		(glGetShaderInfoLog(data.vertexShader, lenght, &lenght, message));
+		(glGetShaderInfoLog(data.vertexShader, lenght, &lenght, message)); glCheckError();
 		std::cout << "Failed to compile Vertex Shader!" << std::endl;
 		std::cout << message << std::endl;
-		glDeleteShader(data.vertexShader);
+		glDeleteShader(data.vertexShader); glCheckError();
 	}
 
-	data.fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+	data.fragmentShader = glCreateShader(GL_FRAGMENT_SHADER); glCheckError();
 	src = fragmentShaderSource.c_str();
-	glShaderSource(data.fragmentShader, 1, &src, nullptr);
-	glCompileShader(data.fragmentShader);
+	glShaderSource(data.fragmentShader, 1, &src, nullptr); glCheckError();
+	glCompileShader(data.fragmentShader); glCheckError();
 
-	(glGetShaderiv(data.fragmentShader, GL_COMPILE_STATUS, &result));
+	(glGetShaderiv(data.fragmentShader, GL_COMPILE_STATUS, &result)); glCheckError();
 	if (result == GL_FALSE) {
 		int lenght;
-		glGetShaderiv(data.fragmentShader, GL_INFO_LOG_LENGTH, &lenght);
+		glGetShaderiv(data.fragmentShader, GL_INFO_LOG_LENGTH, &lenght); glCheckError();
 		char* message = (char*)(alloca(lenght * sizeof(char)));
-		(glGetShaderInfoLog(data.fragmentShader, lenght, &lenght, message));
+		(glGetShaderInfoLog(data.fragmentShader, lenght, &lenght, message)); glCheckError();
 		std::cout << "Failed to compile Fragment Shader!" << std::endl;
 		std::cout << message << std::endl;
-		glDeleteShader(data.fragmentShader);
+		glDeleteShader(data.fragmentShader); glCheckError();
 	}
 
 	return data;
@@ -203,14 +207,14 @@ uint32_t Shader::CreateOpenGLShader(const std::string shaderFile)
 	unsigned int program = glCreateProgram();
 	ShaderData data = CompileOpenGLShader(shaderFile);
 
-	glAttachShader(program, data.vertexShader);
-	glAttachShader(program, data.fragmentShader);
+	glAttachShader(program, data.vertexShader); glCheckError();
+	glAttachShader(program, data.fragmentShader); glCheckError();
 
-	glLinkProgram(program);
-	glValidateProgram(program);
+	glLinkProgram(program); glCheckError();
+	glValidateProgram(program); glCheckError();
 
-	glDeleteShader(data.vertexShader);
-	glDeleteShader(data.fragmentShader);
+	glDeleteShader(data.vertexShader); glCheckError();
+	glDeleteShader(data.fragmentShader); glCheckError();
 
 	return program;
 }
@@ -221,7 +225,7 @@ uint32_t Shader::GetUnifromLocation(const std::string& name) {
 		return m_UnfiromLocationCache[name];
 	}
 
-	int location = glGetUniformLocation(m_ShaderHandel, name.c_str());
+	int location = glGetUniformLocation(m_ShaderHandel, name.c_str()); glCheckError();
 	if (location == -1) {
 		std::cout << "[WARNING]" << name.c_str() << " dose not exist!" << std::endl;
 	}

@@ -18,7 +18,7 @@ ViewportCamera::~ViewportCamera()
 
 glm::mat4& ViewportCamera::GetViewMatrix()
 {
-    m_ViewMatrix = glm::lookAt(m_Position, m_Position + m_Front, m_Up);;
+    m_ViewMatrix = glm::lookAt(m_Position, m_Position + m_Front, m_Up);
     return m_ViewMatrix;
 }
 

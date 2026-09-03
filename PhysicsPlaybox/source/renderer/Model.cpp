@@ -201,6 +201,11 @@ void Model::UploadUniform(UniformData uniformData)
 	}
 }
 
+void Model::ClearUniforms()
+{
+	m_UnifromData.clear();
+}
+
 std::vector<UniformData>& Model::GetUniforms()
 {
 	return m_UnifromData;
