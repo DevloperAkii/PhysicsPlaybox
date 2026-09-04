@@ -27,11 +27,19 @@ public:
 	}
 	virtual void Update(float deltaTime) override 
 	{
-		//m_ViewMatrix = glm::lookAt(glm::vec3());
-		m_ProjectionMatrix = glm::ortho(10.0f, -10.0f, 10.0f, 10.0f, 0.1f, 7.5f);
+		m_ViewMatrix = glm::lookAt(m_Position, glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
+		m_ProjectionMatrix = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.0f, 10.0f);
+	}
+
+	void SetPosition(glm::vec3 position) 
+	{
+		m_Position = position;
 	}
 private:
 	glm::mat4 m_ViewMatrix = glm::mat4(1.0f);
 	glm::mat4 m_ProjectionMatrix = glm::mat4(1.0f);
+
+	glm::vec3 m_Position = glm::vec3(0.0f);
+
 	Framebuffer& m_Framebuffer;
 };

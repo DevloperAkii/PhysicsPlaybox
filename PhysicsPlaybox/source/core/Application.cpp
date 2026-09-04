@@ -94,6 +94,7 @@ m_ShadowPipeline
 	m_Light.Setup();
 
 	m_Light.SetPosition({ -2.0f, 4.0f, -1.0f });
+	m_ShadowCamera.SetPosition(m_Light.GetPosition());
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	//global uniforms setup
@@ -109,7 +110,7 @@ m_ShadowPipeline
 
 	//shadow framebuffer
 	m_ShadowFramebuffer.Setup(Framebuffer::AttachmentType::DEPTH_ATTACHMENT, Framebuffer::TextureFormat::DEPTH_COMPONENT,
-		Framebuffer::TextureParameter::REPEAT);
+		Framebuffer::TextureParameter::CLAMP_TO_BORDER, true);
 }
 
 Application::~Application()
@@ -133,6 +134,9 @@ void Application::Run()
 		m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
 		m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 		m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0 ,sizeof(CameraUniformBlock), &m_CameraUniformBlock));
+
+		m_ShadowCamera.SetPosition(m_Light.GetPosition());
+		m_ShadowCamera.Update(m_DeltaTime);
 		//----------------------------------------
 
 
@@ -146,30 +150,25 @@ void Application::Run()
 		m_Renderer.SetPipeline(m_ShadowPipeline);
 		m_Renderer.NewFrame(m_ShadowCamera);
 
-		glm::mat4 lightProjection, lightView;
-		glm::mat4 lightSpaceMatrix;
-		float near_plane = 1.0f, far_plane = 10.0f;
-		lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, near_plane, far_plane);
-		lightView = glm::lookAt(m_Light.GetPosition(), glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
-		lightSpaceMatrix = lightProjection * lightView;
-
-		//m_DepthShader.SetUniform({ UniformType::Mat4, "u_LightSpaceMatrix", lightSpaceMatrix });
+		glm::mat4 lightSpaceMatrix = m_ShadowCamera.GetProjectionMatrix() * m_ShadowCamera.GetViewMatrix();
 
 		m_Plane.UploadUniform({ UniformType::Mat4, "u_LightSpaceMatrix", lightSpaceMatrix });
 		m_Box.UploadUniform({ UniformType::Mat4, "u_LightSpaceMatrix", lightSpaceMatrix });
 
 		m_Renderer.Sumbit(m_Plane , m_DepthShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f, 2.0f));
+		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f, 2.5f));
 		m_Renderer.Sumbit(m_Box   , m_DepthShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f,-2.0f));
+		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f,-2.5f));
 		m_Renderer.Sumbit(m_Box   , m_DepthShader);
 
-		m_Box.SetPosition(glm::vec3( 2.0f, 1.0f, 0.0f));
+		m_Box.SetPosition(glm::vec3( 2.5f, 1.0f, 0.0f));
+		m_Box.SetScale(glm::vec3(1.0f, 1.5f, 2.0f));
 		m_Renderer.Sumbit(m_Box   , m_DepthShader);
 
-		m_Box.SetPosition(glm::vec3(-2.0f, 2.0f, 0.0f));
+		m_Box.SetPosition(glm::vec3(-2.5f, 2.0f, 0.0f));
+		m_Box.SetScale(glm::vec3(1.0f, 1.0f, 1.0f));
 		m_Renderer.Sumbit(m_Box   , m_DepthShader);
 
 		m_Renderer.EndFrame();
@@ -185,24 +184,26 @@ void Application::Run()
 
 		m_Renderer.SetShadowDepthTexture(m_ShadowFramebuffer.GetTexture());
 
-		m_Plane.UploadUniform({ UniformType::Vec3, "lightPos", m_Light.GetPosition() });
+		m_Plane.UploadUniform({ UniformType::Vec3, "lightDirection", m_Light.GetForward() });
 		m_Plane.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
 
-		m_Box.UploadUniform({ UniformType::Vec3, "lightPos", m_Light.GetPosition() });
+		m_Box.UploadUniform({ UniformType::Vec3, "lightDirection", m_Light.GetForward() });
 		m_Box.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
 
 		m_Renderer.Sumbit(m_Plane, m_ColorShadowShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f, 2.0f));
+		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f, 2.5f));
 		m_Renderer.Sumbit(m_Box  , m_TextureShadowShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f,-2.0f));
+		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f,-2.5f));
 		m_Renderer.Sumbit(m_Box, m_TextureShadowShader);
 
-		m_Box.SetPosition(glm::vec3( 2.0f, 1.0f, 0.0f));
+		m_Box.SetPosition(glm::vec3( 2.5f, 1.5f, 0.0f));
+		m_Box.SetScale(glm::vec3(1.0f, 1.5f, 2.0f));
 		m_Renderer.Sumbit(m_Box, m_TextureShadowShader);
 
-		m_Box.SetPosition(glm::vec3(-2.0f, 2.0f, 0.0f));
+		m_Box.SetPosition(glm::vec3(-2.5f, 2.0f, 0.0f));
+		m_Box.SetScale(glm::vec3( 1.0f, 1.0f, 1.0f));
 		m_Renderer.Sumbit(m_Box, m_TextureShadowShader);
 
 		m_Renderer.Sumbit(m_Light, m_ColorShader);
@@ -222,6 +223,10 @@ void Application::Run()
 		ImGui::Begin("Inspector");
 		auto& io = ImGui::GetIO();
 		ImGui::Text("FPS %.1f", io.Framerate);
+		glBindTexture(GL_TEXTURE_2D, m_ShadowFramebuffer.GetTexture());
+		// Direct the single red depth channel to populate the Red, Green, and Blue outputs simultaneously
+		GLint swizzleMask[] = { GL_RED, GL_RED, GL_RED, GL_ONE };
+		glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzleMask);
 		ImGui::Image((void*)(intptr_t)m_ShadowFramebuffer.GetTexture(), ImVec2(200.0f, 200.0f));
 		ImGui::End();
 		//----------------------------------------------

@@ -42,7 +42,7 @@ uniform sampler2D u_Diffuse;
 uniform sampler2D u_ShadowMap;
 
 
-uniform vec3 lightPos;
+uniform vec3 lightDirection;
 uniform vec3 viewPos;
 
 float ShadowCalculation(vec4 fragPosLightSpace)
@@ -73,7 +73,7 @@ void main()
     // ambient
     vec3 ambient = 0.15 * lightColor;
     // diffuse
-    vec3 lightDir = normalize(lightPos - fs_in.FragPos);
+    vec3 lightDir = normalize(lightDirection);
     float diff = max(dot(lightDir, normal), 0.0);
     vec3 diffuse = diff * lightColor;
     // specular

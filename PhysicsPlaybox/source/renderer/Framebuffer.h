@@ -62,7 +62,7 @@ public:
 	Framebuffer(glm::vec2 size);
 	~Framebuffer();
 
-	void Setup(AttachmentType attachment, TextureFormat format, TextureParameter param);
+	void Setup(AttachmentType attachment, TextureFormat format, TextureParameter param, bool disableReadAndWrite = false);
 	void Bind();
 	void UnBind();
 	uint32_t& GetTexture();
