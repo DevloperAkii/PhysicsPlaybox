@@ -17,14 +17,14 @@ layout (std140, binding = 0) uniform CameraMatrices {
 };
 
 uniform mat4 u_ModelMatrix;
-uniform mat4 lightSpaceMatrix;
+uniform mat4 u_LightSpaceMatrix;
 
 void main()
 {    
     vs_out.FragPos = vec3(u_ModelMatrix * vec4(aPos, 1.0));
     vs_out.Normal = transpose(inverse(mat3(u_ModelMatrix))) * aNormal;
     vs_out.TexCoords = aTexCoords;
-    vs_out.FragPosLightSpace = lightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
+    vs_out.FragPosLightSpace = u_LightSpaceMatrix * vec4(vs_out.FragPos, 1.0);
     gl_Position = u_ProjectionMatrix * u_ViewMatrix * vec4(vs_out.FragPos, 1.0);
 }
 #fragment shader
@@ -41,6 +41,7 @@ in VS_OUT {
 uniform sampler2D u_Diffuse;
 uniform sampler2D u_ShadowMap;
 
+
 uniform vec3 lightPos;
 uniform vec3 viewPos;
 
@@ -55,7 +56,8 @@ float ShadowCalculation(vec4 fragPosLightSpace)
     // get depth of current fragment from light's perspective
     float currentDepth = projCoords.z;
     // check whether current frag pos is in shadow
-    float shadow = currentDepth > closestDepth  ? 1.0 : 0.0;
+    float bias = 0.005;
+    float shadow = currentDepth - bias > closestDepth  ? 1.0 : 0.0;   
 
     if(projCoords.z > 1.0)
         shadow = 0.0;

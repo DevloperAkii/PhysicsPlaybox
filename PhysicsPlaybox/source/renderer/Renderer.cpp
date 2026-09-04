@@ -98,6 +98,11 @@ void Renderer::UploadGlobalBuffer(GlobalUniform& globalUniform)
 	m_GlobalUnifroms.push_back(globalUniform);
 }
 
+void Renderer::SetShadowDepthTexture(uint32_t shadowTexture)
+{
+	m_ShdadowMap = shadowTexture;
+}
+
 void Renderer::NewFrame(Camera& camera)
 {
 	if (!m_CurrentPipeline) return;
@@ -130,6 +135,7 @@ void Renderer::Sumbit(Model& model, Shader& shader)
 			cmd.Textures.push_back({ texture.TypeName, texture.TextureID });
 		}
 
+		if(m_ShdadowMap) cmd.Textures.push_back({ "u_ShadowMap", m_ShdadowMap});
 		model.UploadUniform({ UniformType::Mat4, "u_ModelMatrix", model.GetModelMatrix() });
 
 		cmd.Uniforms = model.GetUniforms();

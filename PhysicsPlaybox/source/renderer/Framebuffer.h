@@ -53,10 +53,16 @@ public:
 		DEPTH_STENCIL = 0x84F9,
 	};
 
+	enum class TextureParameter 
+	{
+		REPEAT = 0x2901,
+		CLAMP_TO_BORDER = 0x812D,
+	};
+
 	Framebuffer(glm::vec2 size);
 	~Framebuffer();
 
-	void Setup(AttachmentType attachment, TextureFormat format);
+	void Setup(AttachmentType attachment, TextureFormat format, TextureParameter param);
 	void Bind();
 	void UnBind();
 	uint32_t& GetTexture();
