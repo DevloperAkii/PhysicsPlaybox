@@ -25,15 +25,34 @@ uint32_t glCheckError_(const char* file, int line)
 }
 #define glCheckError() glCheckError_(__FILE__, __LINE__) 
 
+void GlobalUniform::Setup(intptr_t bufferSize)
+{
+	glGenBuffers(1, &Buffer); glCheckError();
+	glBindBuffer(GL_UNIFORM_BUFFER, Buffer);
+
+	// MANDATORY FIXED: Allocate the memory footprint pool once at startup!
+	glBufferData(GL_UNIFORM_BUFFER, bufferSize, nullptr, GL_DYNAMIC_DRAW);
+	glCheckError();
+
+	glBindBuffer(GL_UNIFORM_BUFFER, 0);
+}
+
+void GlobalUniform::UploadData(GlobalSubBuffer buffer)
+{
+	for (auto& bufferData : BufferData) 
+	{
+		if (bufferData.Index == buffer.Index) 
+		{
+			bufferData.Data = buffer.Data;
+			return;
+		}
+	}
+	BufferData.push_back(buffer);
+}
+
 Renderer::Renderer()
 {
-	glGenBuffers(1, &m_CameraBlock.CameraUniformBuffer); glCheckError();
-	glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBlock.CameraUniformBuffer); glCheckError();
-	glBufferData(GL_UNIFORM_BUFFER, sizeof(CameraBlock::CameraMatrix), nullptr, GL_DYNAMIC_DRAW); glCheckError();
 
-	glGenBuffers(1, &m_LightBlock.LightUniformBuffer); glCheckError();
-	glBindBuffer(GL_UNIFORM_BUFFER, m_LightBlock.LightUniformBuffer); glCheckError();
-	glBufferData(GL_UNIFORM_BUFFER, sizeof(LightBlock::LightData), nullptr, GL_DYNAMIC_DRAW); glCheckError();
 }
 
 Renderer::~Renderer()
@@ -66,34 +85,32 @@ void Renderer::SetPipeline(RenderPipeline& pipeline)
 		glDisable(GL_BLEND); glCheckError();
 	}
 
-	if (m_CurrentPipeline->CullFace) {glEnable(GL_CULL_FACE); glCheckError();	}
+	if (m_CurrentPipeline->CullFace.EnableCullFace) 
+	{
+		glCullFace((uint32_t)m_CurrentPipeline->CullFace.Face); glCheckError();
+		glEnable(GL_CULL_FACE); glCheckError();	
+	}
 	else {glDisable(GL_CULL_FACE); glCheckError();}
 }
 
-void Renderer::SetDirectionalLight(DirectionalLight light)
+void Renderer::UploadGlobalBuffer(GlobalUniform& globalUniform)
 {
-	m_LightBlock.Lights.DirectionalLight = light;
+	m_GlobalUnifroms.push_back(globalUniform);
 }
 
 void Renderer::NewFrame(Camera& camera)
 {
 	if (!m_CurrentPipeline) return;
 
-	m_CameraBlock.Matrix.ProjectionMatrix = camera.GetProjectionMatrix();
-	m_CameraBlock.Matrix.ViewMatrix = camera.GetViewMatrix();
-
 	Framebuffer& framebuffer = camera.GetFramebuffer();
 	glm::vec2& framebufferSize = framebuffer.GetFramebufferSize();
 	glViewport(0, 0, framebufferSize.x, framebufferSize.y); glCheckError();
 
-	framebuffer.Bind();
+	framebuffer.Bind(); glCheckError();
 
 	glm::vec4 color = camera.GetBackgroundColor();
 	glClearColor(color.r, color.g, color.b, color.a); glCheckError();
 	glClear((uint32_t)m_CurrentPipeline->Bit); glCheckError();
-
-	m_OpaqueObjectRenderCommands.clear();
-	m_TransparentObjectRenderCommands.clear();
 }
 
 void Renderer::Sumbit(Model& model, Shader& shader)
@@ -110,8 +127,7 @@ void Renderer::Sumbit(Model& model, Shader& shader)
 
 		for (auto& texture : mat.Textures) 
 		{
-			std::string name = "u_Diffuse";
-			cmd.Textures.push_back({ name, texture.TextureID });
+			cmd.Textures.push_back({ texture.TypeName, texture.TextureID });
 		}
 
 		model.UploadUniform({ UniformType::Mat4, "u_ModelMatrix", model.GetModelMatrix() });
@@ -146,17 +162,21 @@ void Renderer::EndFrame()
 	if (!m_CurrentPipeline) return;
 
 	// Upload Camera Data
-	glBindBuffer(GL_UNIFORM_BUFFER, m_CameraBlock.CameraUniformBuffer); glCheckError();
-	glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(CameraBlock::CameraMatrix), &m_CameraBlock.Matrix); glCheckError();
-	glBindBufferBase(GL_UNIFORM_BUFFER, 0, m_CameraBlock.CameraUniformBuffer); glCheckError();
+	for (auto& uniform : m_GlobalUnifroms) 
+	{
+		GLintptr offset = 0;
+		glBindBuffer(GL_UNIFORM_BUFFER, uniform.Buffer); glCheckError();
 
-	// Upload Light Data 
-	glBindBuffer(GL_UNIFORM_BUFFER, m_LightBlock.LightUniformBuffer); glCheckError();
-	glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(LightBlock::LightData), &m_LightBlock.Lights); glCheckError();
-	glBindBufferBase(GL_UNIFORM_BUFFER, 1, m_LightBlock.LightUniformBuffer); glCheckError();
-
+		for (auto& buffer : uniform.BufferData) 
+		{
+			glBindBufferBase(GL_UNIFORM_BUFFER, buffer.Index, uniform.Buffer); glCheckError();
+			glBufferSubData(GL_UNIFORM_BUFFER, offset, buffer.Size, (const void*)buffer.Data); glCheckError();
+			offset += buffer.Size;
+		}
+	}
 	// Safely unbind from the active state machine target
 	glBindBuffer(GL_UNIFORM_BUFFER, 0); glCheckError();
+	m_GlobalUnifroms.clear();
 
 	Shader* currentShader = nullptr;
 
@@ -171,6 +191,9 @@ void Renderer::EndFrame()
 		}
 		DrawCommand(cmd);
 	}
+
+	m_OpaqueObjectRenderCommands.clear();
+	m_TransparentObjectRenderCommands.clear();
 }
 
 void Renderer::DrawCommand(RenderCommand cmd)
@@ -196,6 +219,5 @@ void Renderer::DrawCommand(RenderCommand cmd)
 		glDrawArrays((uint32_t)m_CurrentPipeline->Polygon, 0, cmd.VertexCount);
 		glCheckError();
 	}
-
 	glActiveTexture(GL_TEXTURE0); glCheckError();
 }

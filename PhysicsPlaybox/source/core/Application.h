@@ -13,6 +13,18 @@
 
 #include <reactphysics3d/reactphysics3d.h>
 
+struct CameraUniformBlock 
+{
+	glm::mat4 ViewMatrix;
+	glm::mat4 ProjectionMatrix;
+};
+
+struct alignas(16) DirectionalLight
+{
+	glm::vec3 Direction;
+	float positionPadding;
+};
+
 class Application 
 {
 public:
@@ -23,23 +35,21 @@ public:
 private:
 	bool RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, Model& targetModel);
 private:
+	//core
 	Window		m_Window;
 	Input		m_Input;
 	Renderer	m_Renderer;
 	
-
+	//framebufer
 	Framebuffer m_DefaultFramebuffer;
-	Framebuffer m_ShadowFramebuffer;
 
-
+	//pipelines
 	RenderPipeline m_TrianglePipeline;
-	RenderPipeline m_ShadowPipeline;
 
-
+	//cameras
 	ViewportCamera m_Camera = ViewportCamera(m_DefaultFramebuffer);
-	CopyCamera m_ShadowCamera = CopyCamera(m_ShadowFramebuffer);
 
-
+	//shaders
 	Shader m_TextureShader;
 	Shader m_TextureShadowShader;
 	Shader m_ColorShader;
@@ -47,17 +57,24 @@ private:
 	Shader m_DepthShader;
 	Shader m_DepthQuadShader;
 
-
+	//models
 	Model m_Plane;
 	Model m_Box;
+	Model m_Ball;
 	Model m_Light;
 
 
-	RenderCommand m_NormalizedQuad;
+	//global uniforms
+	GlobalUniform m_GlobalCameraUniform;
+	GlobalUniform m_GlobalLightUniform;
 
+	CameraUniformBlock m_CameraUniformBlock;
+
+	//guizmo settings
 	ImGuizmo::OPERATION m_CurrentOperation = ImGuizmo::TRANSLATE;
 	ImGuizmo::MODE m_CurrentMode = ImGuizmo::LOCAL;
 
+	//application settings
 	bool m_Running = true;
 
 	float m_DeltaTime = 0.0f;

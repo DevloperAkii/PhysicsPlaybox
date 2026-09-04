@@ -30,10 +30,7 @@ Framebuffer& CopyCamera::GetFramebuffer()
 
 void CopyCamera::Update(float deltaTime)
 {
-	glm::mat4 translation = glm::translate(glm::mat4(1.0f), m_Position);
-	glm::mat4 rotation = glm::mat4_cast(m_Rotation);
-
-	m_ViewMatrix = translation * rotation;
+	m_ViewMatrix = glm::lookAt(m_Position, glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
 
 	m_ProjectionMatrix = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 0.1f, 7.5f);
 }

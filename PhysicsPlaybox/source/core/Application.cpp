@@ -15,21 +15,13 @@
 #include <imgui/imgui.h>
 #include <ImGuizmo.h>
 
-Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_DefaultFramebuffer({ 1280.0f, 720.0f }), m_ShadowFramebuffer({ 1080.0f, 1080.0f }),
+Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_DefaultFramebuffer({ 1280.0f, 720.0f }),
 m_TrianglePipeline
 (
 	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
 	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
-	true,
+	RenderPipeline::CullFaceData(true, RenderPipeline::CullFace::BACK),
 	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT,
-	RenderPipeline::PolygonType::TRIANGLES
-),
-m_ShadowPipeline
-(
-	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
-	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
-	true,
-	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
 	RenderPipeline::PolygonType::TRIANGLES
 )
 {
@@ -60,6 +52,10 @@ m_ShadowPipeline
 
 	m_TextureShader.Load(RESOURCE_PATH"shaders/TextureShader.glsl");
 	m_ColorShader.Load(RESOURCE_PATH"shaders/ColorShader.glsl");
+
+	m_TextureShadowShader.Load(RESOURCE_PATH"shaders/TextureShadowShader.glsl");
+	m_ColorShadowShader.Load(RESOURCE_PATH"shaders/ColorShadowShader.glsl");
+
 	m_DepthShader.Load(RESOURCE_PATH"shaders/DepthShader.glsl");
 	m_DepthQuadShader.Load(RESOURCE_PATH"shaders/DepthQuadShader.glsl");
 
@@ -70,69 +66,38 @@ m_ShadowPipeline
 	m_Plane.Setup();
 
 	m_Plane.SetScale(glm::vec3(10.0f));
+	m_Plane.Rotate(180.0f, glm::vec3(1.0f, 0.0f, 0.0f));
 	m_Plane.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
-	//box
+	//box 1
 	m_Box.Load(RESOURCE_PATH"models/Box/Cube.obj");
 	m_Box.Setup();
 
-	m_Box.SetPosition({ 0.0f, 1.0f, 0.0f });
+	m_Box.SetPosition({ 0.0, 1.0f, 2.0f });
+
+	//box 2
+	m_Ball.Load(RESOURCE_PATH"models/Sphere.obj");
+	m_Ball.Setup();
+
+	m_Ball.SetPosition({ 0.0f, 2.5f, 0.0f });
+	m_Ball.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	//light
 	m_Light.Load(RESOURCE_PATH"models/Sunlight.obj");
 	m_Light.Setup();
 
-	m_Light.SetPosition({ 0.0f, 6.0f, 0.0f });
+	m_Light.SetPosition({ 0.0f, 4.0f, 1.0f });
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
-	m_ShadowFramebuffer.Setup(Framebuffer::AttachmentType::DEPTH_ATTACHMENT, Framebuffer::TextureFormat::DEPTH_COMPONENT);
+	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 
-	//quad
-	std::vector<float> normalizeQuadVertices = 
-	{
-		// positions   // texCoords
-		-1.0f,  1.0f,  0.0f, 1.0f,
-		-1.0f, -1.0f,  0.0f, 0.0f,
-		 1.0f, -1.0f,  1.0f, 0.0f,
-		 1.0f,  1.0f,  1.0f, 1.0f
-	};
+	m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
+	m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
+	m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0, sizeof(CameraUniformBlock), &m_CameraUniformBlock));
 
-	std::vector<uint32_t> normalizeQuadIndices =
-	{
-		0, 1, 2,
-		0, 2, 3 
-	};
-
-	glGenVertexArrays(1, &m_NormalizedQuad.VertexArray);
-	glBindVertexArray(m_NormalizedQuad.VertexArray);
-
-	uint32_t sphereVertexObject = 0;
-
-	glGenBuffers(1, &sphereVertexObject);
-	glBindBuffer(GL_ARRAY_BUFFER, sphereVertexObject);
-
-	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * normalizeQuadVertices.size(), normalizeQuadVertices.data(), GL_STATIC_DRAW);
-
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 4, (const void*)0);
-	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(float) * 4, (const void*)(sizeof(float) * 2));
-
-	uint32_t sphereIndicesObject = 0;
-	glGenBuffers(1, &sphereIndicesObject);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sphereIndicesObject);
-
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(uint32_t) * normalizeQuadIndices.size(), normalizeQuadIndices.data(), GL_STATIC_DRAW);
-
-	glBindVertexArray(0);
-
-	m_NormalizedQuad.VertexCount = (uint32_t)normalizeQuadVertices.size();
-	m_NormalizedQuad.IndiceCount = (uint32_t)normalizeQuadIndices.size();
-
-	m_NormalizedQuad.Shader = &m_DepthQuadShader;
-	m_NormalizedQuad.Lit = false;
-
-	m_NormalizedQuad.Textures.push_back({ "depthMap", m_ShadowFramebuffer.GetTexture() });
+	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
+	DirectionalLight light = { m_Light.GetPosition() };
+	m_GlobalLightUniform.UploadData(GlobalUniform::GlobalSubBuffer(1, sizeof(DirectionalLight), &light));
 }
 
 Application::~Application()
@@ -144,69 +109,63 @@ void Application::Run()
 {
 	while (m_Running)
 	{
+		//------------Update Delta Time-------------------------
 		float currentTime = m_Window.GetCurrentTime();
-		m_DeltaTime = currentTime - m_LastFrameTime;
-		m_LastFrameTime = currentTime;
+		m_DeltaTime = currentTime - m_LastFrameTime;	
+		m_LastFrameTime = currentTime;				  
+		//------------------------------------------------------
 
-		if (!ImGuizmo::IsUsing())
-		{
-			m_Camera.Update(m_DeltaTime);
-			m_ShadowCamera.Update(m_DeltaTime);
-		}
 
-		m_ShadowCamera.SetPosition(m_Light.GetPosition());
-		m_ShadowCamera.SetRotation(m_Light.GetRotation());
+		//------------Camera Logic------------------------
+		m_Camera.Update(m_DeltaTime);
+		m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
+		m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
+		m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0 ,sizeof(CameraUniformBlock), &m_CameraUniformBlock));
+		//---------------------------------------------------------
 
-		m_Renderer.SetDirectionalLight({ glm::normalize(m_Light.GetForward()) });
 
-		glm::mat4 lightProjection, lightView;
-		glm::mat4 lightSpaceMatrix;
-		glm::vec3 lightPos(-2.0f, 4.0f, -1.0f);
-		float near_plane = 1.0f, far_plane = 7.5f;
-		lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, near_plane, far_plane);
-		lightView = glm::lookAt(lightPos, glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
-		lightSpaceMatrix = lightProjection * lightView;
+		//------------Add Directional Light------------------------
+		DirectionalLight light = { m_Light.GetPosition() };
+		m_GlobalLightUniform.UploadData(GlobalUniform::GlobalSubBuffer(1, sizeof(DirectionalLight), &light));
+		//---------------------------------------------------------
 
-		m_Box.UploadUniform({ UniformType::Mat4, "lightSpaceMatrix" , lightSpaceMatrix });
-		m_Plane.UploadUniform({ UniformType::Mat4, "lightSpaceMatrix" , lightSpaceMatrix });
 
-		//shadow pass
-		m_Renderer.NewFrame(m_ShadowCamera);
-		m_Renderer.SetPipeline(m_ShadowPipeline);
+		//------------Start Scene Pass-----------
+		m_Renderer.UploadGlobalBuffer(m_GlobalCameraUniform);
+		m_Renderer.UploadGlobalBuffer(m_GlobalLightUniform);
 
-		m_Renderer.Sumbit(m_Plane , m_DepthShader);
-
-		m_Box.SetPosition({ 0.0f,  2.5f,  0.0f });
-		m_Renderer.Sumbit(m_Box, m_DepthShader);
-
-		m_Renderer.EndFrame();
-
-		//scene pass
-		m_Renderer.NewFrame(m_Camera);
 		m_Renderer.SetPipeline(m_TrianglePipeline);
+		m_Renderer.NewFrame(m_Camera);
 
-		m_NormalizedQuad.Uniforms.push_back({ UniformType::Float, "near_plane", near_plane });
-		m_NormalizedQuad.Uniforms.push_back({ UniformType::Float, "far_plane", far_plane });
-
-		m_Renderer.Sumbit(m_NormalizedQuad);
+		m_Renderer.Sumbit(m_Plane, m_ColorShader);
+		m_Renderer.Sumbit(m_Light, m_ColorShader);
+		m_Renderer.Sumbit(m_Box  , m_TextureShader);
 
 		m_Renderer.EndFrame();
-		m_NormalizedQuad.Uniforms.clear();
+		//------------End Scene Pass------------
 
+
+		//------------Start Imgui Pass------------
 		ImGuiLayer::StartFrame();
+		//------------Render ImGuizmo------------
+		RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Light);
+		//---------------------------------------
 
-		//RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Light);
-		
-		ImGui::Begin("Framedata");
+		//------------Render ImGui Inspector------------
+		ImGui::Begin("Inspector");
 		auto& io = ImGui::GetIO();
 		ImGui::Text("FPS %.1f", io.Framerate);
-		//ImGui::Image((void*)(intptr_t)m_ShadowFramebuffer.GetTexture(), ImVec2(256, 256));
 		ImGui::End();
+		//----------------------------------------------
 
 		ImGuiLayer::EndFrame();
+		//------------End Imgui Pass-------------
 
+
+		//------------Core System Update------------
 		m_Input.Update();
 		m_Window.Update();
+		//------------------------------------------
 	}
 }
 

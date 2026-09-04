@@ -339,7 +339,7 @@ Mesh Model::ProcessMesh(const aiScene* scene, aiMesh* mesh)
 	MeshMaterial material;
 
 	std::println("[RESOURCE] :     --- Loading Material {}", aiMat->GetName().C_Str());
-	LoadMaterialTextures(aiMat, mesh, aiTextureType_DIFFUSE, material, "diffuse_mat");
+	LoadMaterialTextures(aiMat, mesh, aiTextureType_DIFFUSE, material, "u_Diffuse");
 
 	return Mesh(vertices, indices, material.MaterialIndex);
 }
@@ -392,7 +392,7 @@ void Model::LoadMaterialTextures(aiMaterial* mat, aiMesh* mesh, aiTextureType ty
 			std::string filename = std::filesystem::path(str.C_Str()).filename().string();
 
 			texture.TexturePath = m_Directory + "/" + filename;
-			texture.Type = typeName;
+			texture.TypeName = typeName;
 			material.Textures.push_back(texture);
 		}
 		m_Materials.push_back(material);

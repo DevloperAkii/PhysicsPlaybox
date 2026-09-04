@@ -57,6 +57,9 @@ float ShadowCalculation(vec4 fragPosLightSpace)
     // check whether current frag pos is in shadow
     float shadow = currentDepth > closestDepth  ? 1.0 : 0.0;
 
+    if(projCoords.z > 1.0)
+        shadow = 0.0;
+
     return shadow;
 } 
 

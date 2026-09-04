@@ -69,6 +69,12 @@ struct RenderPipeline
 		COLOR_BUFFER_BIT	= 0x00004000,
 	};
 
+	enum class CullFace
+	{
+		FRONT = 0x0404,
+		BACK = 0x0405,
+	};
+
 	struct DepthData 
 	{
 		bool EnableDepth = true;
@@ -83,44 +89,42 @@ struct RenderPipeline
 		BlendFunctionFactor FFactor = BlendFunctionFactor::ONE_MINUS_SRC_ALPHA;
 	};
 
+	struct CullFaceData 
+	{
+		bool EnableCullFace = false;
+		CullFace Face = CullFace::BACK;
+	};
+
 	uint32_t Bit;
 	PolygonType Polygon;
 
 	DepthData Depth;
 	BlendData Blend;
-	bool CullFace;
+	CullFaceData CullFace;
 
-	RenderPipeline(DepthData depth, BlendData blend, bool Cullface = false,
+	RenderPipeline(DepthData depth, BlendData blend, CullFaceData cullFace = CullFaceData(),
 		uint32_t bit = (uint32_t)BitField::COLOR_BUFFER_BIT | (uint32_t)BitField::DEPTH_BUFFER_BIT, PolygonType polygon = PolygonType::TRIANGLES
-		) : Bit(bit), Polygon(polygon), Depth(depth), Blend(blend), CullFace(Cullface) { }
+		) : Bit(bit), Polygon(polygon), Depth(depth), Blend(blend), CullFace(cullFace) { }
 };
 
-struct alignas(16) DirectionalLight
+struct GlobalUniform
 {
-	glm::vec3 Direction;
-	float positionPadding;
-};
-
-struct CameraBlock 
-{
-	struct CameraMatrix
+	struct GlobalSubBuffer 
 	{
-		glm::mat4 ViewMatrix = glm::mat4(1.0f);
-		glm::mat4 ProjectionMatrix = glm::mat4(1.0f);
-	};
+		uint32_t Index = 0;
+		size_t Size = 0;
+		void* Data = nullptr;
 
-	CameraMatrix Matrix;
-	uint32_t CameraUniformBuffer;
-};
-
-struct LightBlock 
-{
-	struct LightData
-	{
-		DirectionalLight DirectionalLight;
+		GlobalSubBuffer(uint32_t index = 0, size_t size = 0, void* data = nullptr): Index(index), Size(size), Data(data) {}
 	};
-	LightData Lights;
-	uint32_t LightUniformBuffer = 0;
+public:
+	void Setup(intptr_t bufferSize);
+	void UploadData(GlobalSubBuffer buffer);
+private:
+	friend class Renderer;
+
+	std::vector<GlobalSubBuffer> BufferData;
+	uint32_t Buffer = 0;
 };
 
 
@@ -131,7 +135,7 @@ public:
 	~Renderer();
 
 	void SetPipeline(RenderPipeline& pipeline);
-	void SetDirectionalLight(DirectionalLight light);
+	void UploadGlobalBuffer(GlobalUniform& globalUniform);
 	void NewFrame(Camera& camera);
 	void Sumbit(Model& model, Shader& shader);
 	void Sumbit(Grid& grid, Shader& shader);
@@ -142,7 +146,6 @@ private:
 private:
 	std::vector<RenderCommand> m_OpaqueObjectRenderCommands;
 	std::vector<RenderCommand> m_TransparentObjectRenderCommands;
+	std::vector<GlobalUniform> m_GlobalUnifroms;
 	RenderPipeline* m_CurrentPipeline = nullptr;
-	CameraBlock m_CameraBlock;
-	LightBlock m_LightBlock;
 };
