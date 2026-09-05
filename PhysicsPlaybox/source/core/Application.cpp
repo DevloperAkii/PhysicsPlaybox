@@ -135,7 +135,7 @@ void Application::Run()
 		m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 		m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0 ,sizeof(CameraUniformBlock), &m_CameraUniformBlock));
 
-		m_ShadowCamera.SetPosition(m_Light.GetPosition());
+		m_ShadowCamera.SetPosition(m_Light.GetForward() * 50.0f);
 		m_ShadowCamera.Update(m_DeltaTime);
 		//----------------------------------------
 
