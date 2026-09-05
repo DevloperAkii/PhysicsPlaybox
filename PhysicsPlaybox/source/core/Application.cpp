@@ -66,7 +66,6 @@ m_TrianglePipeline
 	m_Plane.Setup();
 
 	m_Plane.SetScale(glm::vec3(10.0f));
-	m_Plane.Rotate(180.0f, glm::vec3(1.0f, 0.0f, 0.0f));
 	m_Plane.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	//box 1

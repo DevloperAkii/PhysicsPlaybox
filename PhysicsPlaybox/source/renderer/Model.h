@@ -117,7 +117,7 @@ private:
 	std::string m_Directory;
 
 	glm::vec3 m_Position = glm::vec3(0.0f);
-	glm::quat m_Rotation = glm::quat(0.0f, 0.0f, 0.0f, 1.0f);
+	glm::quat m_Rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 	glm::vec3 m_Scale	 = glm::vec3(1.0f);
 
 	glm::mat4 m_ModelMatrix = glm::mat4(1.0f);
