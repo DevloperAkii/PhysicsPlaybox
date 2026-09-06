@@ -28,7 +28,7 @@ public:
 	virtual void Update(float deltaTime) override 
 	{
 		m_ViewMatrix = glm::lookAt(m_Position, glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
-		m_ProjectionMatrix = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.0f, 100.0f);
+		m_ProjectionMatrix = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.0f, 7.5f);
 	}
 
 	void SetPosition(glm::vec3 position) 

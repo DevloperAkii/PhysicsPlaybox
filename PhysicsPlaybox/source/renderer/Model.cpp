@@ -340,6 +340,7 @@ Mesh Model::ProcessMesh(const aiScene* scene, aiMesh* mesh)
 
 	std::println("[RESOURCE] :     --- Loading Material {}", aiMat->GetName().C_Str());
 	LoadMaterialTextures(aiMat, mesh, aiTextureType_DIFFUSE, material, "u_Diffuse");
+	LoadMaterialTextures(aiMat, mesh, aiTextureType_HEIGHT, material, "u_Normal");
 
 	return Mesh(vertices, indices, material.MaterialIndex);
 }
@@ -347,30 +348,6 @@ Mesh Model::ProcessMesh(const aiScene* scene, aiMesh* mesh)
 void Model::LoadMaterialTextures(aiMaterial* mat, aiMesh* mesh, aiTextureType type, MeshMaterial& material, std::string typeName)
 {
 	bool skip = false;
-	// Look for an existing material that has the EXACT same texture paths
-	//for (size_t i = 0; i < m_Materials.size(); i++) {
-	//	auto& meshMat = m_Materials[i];
-	//	if (meshMat.Textures.size() != mat->GetTextureCount(type)) continue;
-
-	//	bool allTexturesMatch = true;
-	//	for (unsigned int j = 0; j < mat->GetTextureCount(type); j++) {
-	//		aiString str;
-	//		mat->GetTexture(type, j, &str);
-	//		std::string filename = std::filesystem::path(str.C_Str()).filename().string();
-	//		std::string texturePath = m_Directory + "/" + filename;
-
-	//		if (meshMat.Textures[j].TexturePath != texturePath) {
-	//			allTexturesMatch = false;
-	//			break;
-	//		}
-	//	}
-
-	//	if (allTexturesMatch) {
-	//		material = meshMat;
-	//		skip = true;
-	//		break;
-	//	}
-	//}
 	for (size_t i = 0; i < m_Materials.size(); i++) {
 		auto& meshMat = m_Materials[i];
 
@@ -392,7 +369,7 @@ void Model::LoadMaterialTextures(aiMaterial* mat, aiMesh* mesh, aiTextureType ty
 			std::string filename = std::filesystem::path(str.C_Str()).filename().string();
 
 			texture.TexturePath = m_Directory + "/" + filename;
-			texture.TypeName = typeName;
+			texture.TypeName = typeName + "_" + std::to_string(i);
 			material.Textures.push_back(texture);
 		}
 		m_Materials.push_back(material);

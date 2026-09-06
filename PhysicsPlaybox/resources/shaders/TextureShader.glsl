@@ -34,7 +34,7 @@ out vec4 FragColor;
 in vec3 Normal;  
 in vec2 TexCoords;
 
-uniform sampler2D u_Diffuse;
+uniform sampler2D u_Diffuse_0;
 
 struct DirectionalLight {
     vec3 direction;
@@ -49,7 +49,7 @@ void main()
 {
     vec3 lightAmbient = vec3(0.2);
 
-    vec4 color = texture(u_Diffuse, TexCoords);
+    vec4 color = texture(u_Diffuse_0, TexCoords);
 
     // ambient
     vec3 ambient = lightAmbient * color.rgb;

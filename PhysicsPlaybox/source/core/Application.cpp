@@ -70,24 +70,60 @@ m_ShadowPipeline
 
 	ImGuiLayer::Init();
 
+	m_Settings.defaultVelocitySolverNbIterations = 8;
+	m_Settings.isSleepingEnabled = false;
+	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
+	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
+
 	//plane
 	m_Plane.Load(RESOURCE_PATH"models/Plane.obj");
 	m_Plane.Setup();
 
-	m_Plane.SetScale(glm::vec3(10.0f));
+	m_Plane.SetScale(glm::vec3(5.0f, 0.1f, 5.0f));
 	m_Plane.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+	m_Plane.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
+
+	//walls
+	m_Wall.Load(RESOURCE_PATH"models/Brick_Wall/BrickWall.obj");
+	m_Wall.Setup();
+
+	m_Wall_Front = m_Wall;
+	m_Wall_Front.SetScale(glm::vec3(5.0f, 0.1f, 1.0f));
+	m_Wall_Front.Rotate(-90.0f, glm::vec3(1.0f, 0.0f, 0.0f));
+	m_Wall_Front.SetPosition(glm::vec3(0.0f, 1.0f, 5.0f));
+	m_Wall_Front.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
+
+	m_Wall_Back = m_Wall;
+	m_Wall_Back.SetScale(glm::vec3(5.0f, 0.1f, 1.0f));
+	m_Wall_Back.Rotate(90.0f, glm::vec3(1.0f, 0.0f, 0.0f));
+	m_Wall_Back.SetPosition(glm::vec3(0.0f, 1.0f, -5.0f));
+	m_Wall_Back.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
+
+	m_Wall_Right = m_Wall;
+	m_Wall_Right.SetScale(glm::vec3(1.0f, 0.1f, 5.0f));
+	m_Wall_Right.Rotate(90.0f, glm::vec3(0.0f, 0.0f, 1.0f));
+	m_Wall_Right.SetPosition(glm::vec3(5.0f, 1.0f, 0.0f));
+	m_Wall_Right.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
+
+	m_Wall_Left = m_Wall;
+	m_Wall_Left.SetScale(glm::vec3(1.0f, 0.1f, 5.0f));
+	m_Wall_Left.Rotate(-90.0f, glm::vec3(0.0f, 0.0f, 1.0f));
+	m_Wall_Left.SetPosition(glm::vec3(-5.0f, 1.0f, 0.0f));
+	m_Wall_Left.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
 
 	//box 1
-	m_Box.Load(RESOURCE_PATH"models/Box/Cube.obj");
+	m_Box.Load(RESOURCE_PATH"models/Box/Box.obj");
 	m_Box.Setup();
 
-	m_Box.SetPosition(glm::vec3(2.5f, 2.0f, 0.0f));
+	m_Box.SetPosition(glm::vec3(0.0f, 2.0f, 0.0f));
+	m_Box.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::BOX);
 
 	//box 2
 	m_Ball.Load(RESOURCE_PATH"models/Sphere.obj");
 	m_Ball.Setup();
 
-	m_Ball.SetPosition({ 0.0f, 2.5f, 0.0f });
+	m_Ball.SetPosition({ 0.0f, 4.0f, 0.0f });
+	m_Ball.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::SPHERE);
 	m_Ball.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	//light
@@ -95,6 +131,7 @@ m_ShadowPipeline
 	m_Light.Setup();
 
 	m_Light.SetPosition({ 0.0f, 4.0f, 0.0f });
+	m_Light.Rotate(-45.0f, glm::vec3(1.0f, 0.0f, 0.0f));
 	m_ShadowCamera.SetPosition(m_Light.GetPosition());
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
@@ -123,30 +160,54 @@ void Application::Run()
 {
 	while (m_Running)
 	{
-		//------------Update Delta Time-------------------------
+		#pragma region timer 
+		//------------------Update Time-------------------
 		float currentTime = m_Window.GetCurrentTime();
 		m_DeltaTime = currentTime - m_LastFrameTime;	
-		m_LastFrameTime = currentTime;				  
-		//------------------------------------------------------
+		m_LastFrameTime = currentTime;			
+		m_Accumulator += m_DeltaTime;
+		//------------------------------------------------
+		#pragma endregion
 
+		#pragma region physics
+		//----------------------Physics Update-----------------------
+		for (int i = 0; i < 60; i++)
+		{
+			// Only step the physics engine when enough real time has accumulated
+			while (m_Accumulator >= m_Timestep)
+			{
+				m_PhysicsWorld->update(m_Timestep);
+				m_Accumulator -= m_Timestep;
+			}
 
+			// Get the updated position of the body
+			m_Plane.SyncFromPhysics();
+			m_Ball.SyncFromPhysics();
+			m_Box.SyncFromPhysics();
+		}
+		//-----------------------------------------------------------
+		#pragma endregion
+
+		#pragma region camera
 		//------------Camera Update---------------
 		m_Camera.Update(m_DeltaTime);
 		m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
 		m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 		m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0 ,sizeof(CameraUniformBlock), &m_CameraUniformBlock));
 
-		m_ShadowCamera.SetPosition(m_Light.GetForward() * 50.0f);
+		m_ShadowCamera.SetPosition(m_Light.GetForward() * 5.0f);
 		m_ShadowCamera.Update(m_DeltaTime);
 		//----------------------------------------
+		#pragma endregion
 
-
+		#pragma region light
 		//------------Directional Light Update------------------------
 		DirectionalLight light = { m_Light.GetForward() };
 		m_GlobalLightUniform.UploadData(GlobalUniform::GlobalSubBuffer(1, sizeof(DirectionalLight), &light));
 		//------------------------------------------------------------
+		#pragma endregion
 
-
+		#pragma region shadow pass
 		//------------Start Shadow Pass-----------
 		m_Renderer.SetPipeline(m_ShadowPipeline);
 		m_Renderer.NewFrame(m_ShadowCamera);
@@ -157,15 +218,19 @@ void Application::Run()
 		m_Box.UploadUniform({ UniformType::Mat4, "u_LightSpaceMatrix", lightSpaceMatrix });
 
 		m_Renderer.Sumbit(m_Plane , m_DepthShader);
-
 		m_Renderer.Sumbit(m_Box   , m_DepthShader);
-
 		m_Renderer.Sumbit(m_Ball  , m_DepthShader);
+
+		//m_Renderer.Sumbit(m_Wall_Front , m_DepthShader);
+		//m_Renderer.Sumbit(m_Wall_Back  , m_DepthShader);
+		//m_Renderer.Sumbit(m_Wall_Right , m_DepthShader);
+		//m_Renderer.Sumbit(m_Wall_Left  , m_DepthShader);
 
 		m_Renderer.EndFrame();
 		//------------End Shadow Pass------------
+		#pragma endregion
 
-
+		#pragma region scene pass
 		//------------Start Scene Pass-----------
 		m_Renderer.UploadGlobalBuffer(m_GlobalCameraUniform);
 		m_Renderer.UploadGlobalBuffer(m_GlobalLightUniform);
@@ -178,18 +243,23 @@ void Application::Run()
 		m_Plane.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
 		m_Box.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
 
-		m_Renderer.Sumbit(m_Plane, m_ColorShadowShader);
+		m_Renderer.Sumbit(m_Plane , m_ColorShadowShader);
+		m_Renderer.Sumbit(m_Box   , m_TextureShadowShader);
+		m_Renderer.Sumbit(m_Ball  , m_ColorShadowShader);
 
-		m_Renderer.Sumbit(m_Box  , m_TextureShadowShader);
-
+		m_Renderer.Sumbit(m_Wall_Front , m_TextureShader);
+		m_Renderer.Sumbit(m_Wall_Back  , m_TextureShader);
+		m_Renderer.Sumbit(m_Wall_Right , m_TextureShader);
+		m_Renderer.Sumbit(m_Wall_Left  , m_TextureShader);
+		 
 		m_Renderer.Sumbit(m_Light, m_ColorShader);
-		m_Renderer.Sumbit(m_Ball , m_ColorShader);
 
 		m_Renderer.SetShadowDepthTexture(0);
 		m_Renderer.EndFrame();
 		//------------End Scene Pass------------
+		#pragma endregion
 
-
+		#pragma region imgui
 		//------------Start Imgui Pass------------
 		ImGuiLayer::StartFrame();
 		//------------Render ImGuizmo------------
@@ -210,12 +280,14 @@ void Application::Run()
 
 		ImGuiLayer::EndFrame();
 		//------------End Imgui Pass-------------
+		#pragma endregion
 
-
+		#pragma region core systems
 		//------------Core System Update------------
 		m_Input.Update();
 		m_Window.Update();
 		//------------------------------------------
+		#pragma endregion
 	}
 }
 
@@ -283,9 +355,9 @@ bool Application::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projecti
 		// 2. Convert Euler degrees to Radians, then to Quaternion
 		glm::vec3 rotationEulerRadians = glm::radians(rotationEulerDegrees);
 		targetModel.SetRotation(glm::quat(rotationEulerRadians));
+		targetModel.SyncToPhysics();
 	}
 
-	targetModel.SyncToPhysics();
 
 	return manipulating;
 }

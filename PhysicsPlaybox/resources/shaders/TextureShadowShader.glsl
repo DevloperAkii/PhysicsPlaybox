@@ -38,7 +38,7 @@ in VS_OUT {
     vec4 FragPosLightSpace;
 } fs_in;
 
-uniform sampler2D u_Diffuse;
+uniform sampler2D u_Diffuse_0;
 uniform sampler2D u_ShadowMap;
 
 struct DirectionalLight {
@@ -74,7 +74,7 @@ float ShadowCalculation(vec4 fragPosLightSpace)
 
 void main()
 {           
-    vec3 color = texture(u_Diffuse, fs_in.TexCoords).rgb;
+    vec3 color = texture(u_Diffuse_0, fs_in.TexCoords).rgb;
     vec3 normal = normalize(fs_in.Normal);
     vec3 lightColor = vec3(1.0);
     // ambient

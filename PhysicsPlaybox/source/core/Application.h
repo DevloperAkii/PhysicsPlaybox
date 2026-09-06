@@ -25,7 +25,7 @@ struct alignas(16) DirectionalLight
 	float positionPadding;
 };
 
-class Application 
+class Application
 {
 public:
 	Application();
@@ -39,7 +39,11 @@ private:
 	Window		m_Window;
 	Input		m_Input;
 	Renderer	m_Renderer;
-	
+
+	reactphysics3d::PhysicsCommon m_PhysicsCommon;
+	reactphysics3d::PhysicsWorld* m_PhysicsWorld;
+	reactphysics3d::PhysicsWorld::WorldSettings m_Settings;
+
 	//framebufer
 	Framebuffer m_DefaultFramebuffer;
 	Framebuffer m_ShadowFramebuffer;
@@ -62,10 +66,16 @@ private:
 
 	//models
 	Model m_Plane;
+
+	Model m_Wall;
+	Model m_Wall_Left;
+	Model m_Wall_Right;
+	Model m_Wall_Front;
+	Model m_Wall_Back;
+
 	Model m_Box;
 	Model m_Ball;
 	Model m_Light;
-
 
 	//global uniforms
 	GlobalUniform m_GlobalCameraUniform;
@@ -83,4 +93,6 @@ private:
 	float m_DeltaTime = 0.0f;
 	float m_LastFrameTime = 0.0f;
 
+	float m_Accumulator = 0.0f;
+	const float m_Timestep = 1.0f / 60.0f;
 };
