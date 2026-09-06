@@ -41,8 +41,15 @@ in VS_OUT {
 uniform sampler2D u_Diffuse;
 uniform sampler2D u_ShadowMap;
 
+struct DirectionalLight {
+    vec3 direction;
+    // std140 layout automatically pads vec3 to a vec4 structure (16 bytes)
+};
 
-uniform vec3 lightDirection;
+layout (std140, binding = 1) uniform Lights {
+    DirectionalLight u_Light; // Fixed typo from 'Directional' to 'DirectionalLight'
+};
+
 uniform vec3 viewPos;
 
 float ShadowCalculation(vec4 fragPosLightSpace)
@@ -73,7 +80,7 @@ void main()
     // ambient
     vec3 ambient = 0.15 * lightColor;
     // diffuse
-    vec3 lightDir = normalize(lightDirection);
+    vec3 lightDir = normalize(u_Light.direction);
     float diff = max(dot(lightDir, normal), 0.0);
     vec3 diffuse = diff * lightColor;
     // specular

@@ -15,7 +15,8 @@
 #include <imgui/imgui.h>
 #include <ImGuizmo.h>
 
-Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_DefaultFramebuffer({ 1280.0f, 720.0f }), m_ShadowFramebuffer({2048.0f, 2048.0f}),
+Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_DefaultFramebuffer({ 1280.0f, 720.0f }),
+m_ShadowFramebuffer({512.0f, 512.0f}),
 m_TrianglePipeline
 (
 	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
@@ -80,7 +81,7 @@ m_ShadowPipeline
 	m_Box.Load(RESOURCE_PATH"models/Box/Cube.obj");
 	m_Box.Setup();
 
-	m_Box.SetPosition({ 0.0, 1.0f, 2.0f });
+	m_Box.SetPosition(glm::vec3(2.5f, 2.0f, 0.0f));
 
 	//box 2
 	m_Ball.Load(RESOURCE_PATH"models/Sphere.obj");
@@ -93,7 +94,7 @@ m_ShadowPipeline
 	m_Light.Load(RESOURCE_PATH"models/Sunlight.obj");
 	m_Light.Setup();
 
-	m_Light.SetPosition({ -2.0f, 4.0f, -1.0f });
+	m_Light.SetPosition({ 0.0f, 4.0f, 0.0f });
 	m_ShadowCamera.SetPosition(m_Light.GetPosition());
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
@@ -141,7 +142,7 @@ void Application::Run()
 
 
 		//------------Directional Light Update------------------------
-		DirectionalLight light = { m_Light.GetPosition() };
+		DirectionalLight light = { m_Light.GetForward() };
 		m_GlobalLightUniform.UploadData(GlobalUniform::GlobalSubBuffer(1, sizeof(DirectionalLight), &light));
 		//------------------------------------------------------------
 
@@ -157,19 +158,9 @@ void Application::Run()
 
 		m_Renderer.Sumbit(m_Plane , m_DepthShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f, 2.5f));
 		m_Renderer.Sumbit(m_Box   , m_DepthShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f,-2.5f));
-		m_Renderer.Sumbit(m_Box   , m_DepthShader);
-
-		m_Box.SetPosition(glm::vec3( 2.5f, 1.0f, 0.0f));
-		m_Box.SetScale(glm::vec3(1.0f, 1.5f, 2.0f));
-		m_Renderer.Sumbit(m_Box   , m_DepthShader);
-
-		m_Box.SetPosition(glm::vec3(-2.5f, 2.0f, 0.0f));
-		m_Box.SetScale(glm::vec3(1.0f, 1.0f, 1.0f));
-		m_Renderer.Sumbit(m_Box   , m_DepthShader);
+		m_Renderer.Sumbit(m_Ball  , m_DepthShader);
 
 		m_Renderer.EndFrame();
 		//------------End Shadow Pass------------
@@ -177,36 +168,22 @@ void Application::Run()
 
 		//------------Start Scene Pass-----------
 		m_Renderer.UploadGlobalBuffer(m_GlobalCameraUniform);
-		//m_Renderer.UploadGlobalBuffer(m_GlobalLightUniform);
+		m_Renderer.UploadGlobalBuffer(m_GlobalLightUniform);
 
 		m_Renderer.SetPipeline(m_TrianglePipeline);
 		m_Renderer.NewFrame(m_Camera);
 
 		m_Renderer.SetShadowDepthTexture(m_ShadowFramebuffer.GetTexture());
 
-		m_Plane.UploadUniform({ UniformType::Vec3, "lightDirection", m_Light.GetForward() });
 		m_Plane.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
-
-		m_Box.UploadUniform({ UniformType::Vec3, "lightDirection", m_Light.GetForward() });
 		m_Box.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
 
 		m_Renderer.Sumbit(m_Plane, m_ColorShadowShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f, 2.5f));
 		m_Renderer.Sumbit(m_Box  , m_TextureShadowShader);
 
-		m_Box.SetPosition(glm::vec3( 0.0f, 1.0f,-2.5f));
-		m_Renderer.Sumbit(m_Box, m_TextureShadowShader);
-
-		m_Box.SetPosition(glm::vec3( 2.5f, 1.5f, 0.0f));
-		m_Box.SetScale(glm::vec3(1.0f, 1.5f, 2.0f));
-		m_Renderer.Sumbit(m_Box, m_TextureShadowShader);
-
-		m_Box.SetPosition(glm::vec3(-2.5f, 2.0f, 0.0f));
-		m_Box.SetScale(glm::vec3( 1.0f, 1.0f, 1.0f));
-		m_Renderer.Sumbit(m_Box, m_TextureShadowShader);
-
 		m_Renderer.Sumbit(m_Light, m_ColorShader);
+		m_Renderer.Sumbit(m_Ball , m_ColorShader);
 
 		m_Renderer.SetShadowDepthTexture(0);
 		m_Renderer.EndFrame();
