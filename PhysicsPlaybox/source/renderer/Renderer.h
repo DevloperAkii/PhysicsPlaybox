@@ -136,6 +136,7 @@ public:
 
 	void SetPipeline(RenderPipeline& pipeline);
 	void UploadGlobalBuffer(GlobalUniform& globalUniform);
+	void SetShadowDepthTexture(uint32_t shadowTexture);
 	void NewFrame(Camera& camera);
 	void Sumbit(Model& model, Shader& shader);
 	void Sumbit(Grid& grid, Shader& shader);
@@ -147,5 +148,6 @@ private:
 	std::vector<RenderCommand> m_OpaqueObjectRenderCommands;
 	std::vector<RenderCommand> m_TransparentObjectRenderCommands;
 	std::vector<GlobalUniform> m_GlobalUnifroms;
+	uint32_t m_ShdadowMap = 0;
 	RenderPipeline* m_CurrentPipeline = nullptr;
 };

@@ -16,12 +16,21 @@
 #include <ImGuizmo.h>
 
 Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_DefaultFramebuffer({ 1280.0f, 720.0f }),
+m_ShadowFramebuffer({512.0f, 512.0f}),
 m_TrianglePipeline
 (
 	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
 	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
 	RenderPipeline::CullFaceData(true, RenderPipeline::CullFace::BACK),
-	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT,
+	(uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
+	RenderPipeline::PolygonType::TRIANGLES
+),
+m_ShadowPipeline
+(
+	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
+	RenderPipeline::BlendData(false, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
+	RenderPipeline::CullFaceData(true, RenderPipeline::CullFace::FRONT),
+	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
 	RenderPipeline::PolygonType::TRIANGLES
 )
 {
@@ -72,7 +81,7 @@ m_TrianglePipeline
 	m_Box.Load(RESOURCE_PATH"models/Box/Cube.obj");
 	m_Box.Setup();
 
-	m_Box.SetPosition({ 0.0, 1.0f, 2.0f });
+	m_Box.SetPosition(glm::vec3(2.5f, 2.0f, 0.0f));
 
 	//box 2
 	m_Ball.Load(RESOURCE_PATH"models/Sphere.obj");
@@ -85,9 +94,11 @@ m_TrianglePipeline
 	m_Light.Load(RESOURCE_PATH"models/Sunlight.obj");
 	m_Light.Setup();
 
-	m_Light.SetPosition({ 0.0f, 4.0f, 1.0f });
+	m_Light.SetPosition({ 0.0f, 4.0f, 0.0f });
+	m_ShadowCamera.SetPosition(m_Light.GetPosition());
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
+	//global uniforms setup
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 
 	m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
@@ -97,6 +108,10 @@ m_TrianglePipeline
 	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
 	DirectionalLight light = { m_Light.GetPosition() };
 	m_GlobalLightUniform.UploadData(GlobalUniform::GlobalSubBuffer(1, sizeof(DirectionalLight), &light));
+
+	//shadow framebuffer
+	m_ShadowFramebuffer.Setup(Framebuffer::AttachmentType::DEPTH_ATTACHMENT, Framebuffer::TextureFormat::DEPTH_COMPONENT,
+		Framebuffer::TextureParameter::CLAMP_TO_BORDER, true);
 }
 
 Application::~Application()
@@ -115,18 +130,40 @@ void Application::Run()
 		//------------------------------------------------------
 
 
-		//------------Camera Logic------------------------
+		//------------Camera Update---------------
 		m_Camera.Update(m_DeltaTime);
 		m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
 		m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 		m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0 ,sizeof(CameraUniformBlock), &m_CameraUniformBlock));
-		//---------------------------------------------------------
+
+		m_ShadowCamera.SetPosition(m_Light.GetForward() * 50.0f);
+		m_ShadowCamera.Update(m_DeltaTime);
+		//----------------------------------------
 
 
-		//------------Add Directional Light------------------------
-		DirectionalLight light = { m_Light.GetPosition() };
+		//------------Directional Light Update------------------------
+		DirectionalLight light = { m_Light.GetForward() };
 		m_GlobalLightUniform.UploadData(GlobalUniform::GlobalSubBuffer(1, sizeof(DirectionalLight), &light));
-		//---------------------------------------------------------
+		//------------------------------------------------------------
+
+
+		//------------Start Shadow Pass-----------
+		m_Renderer.SetPipeline(m_ShadowPipeline);
+		m_Renderer.NewFrame(m_ShadowCamera);
+
+		glm::mat4 lightSpaceMatrix = m_ShadowCamera.GetProjectionMatrix() * m_ShadowCamera.GetViewMatrix();
+
+		m_Plane.UploadUniform({ UniformType::Mat4, "u_LightSpaceMatrix", lightSpaceMatrix });
+		m_Box.UploadUniform({ UniformType::Mat4, "u_LightSpaceMatrix", lightSpaceMatrix });
+
+		m_Renderer.Sumbit(m_Plane , m_DepthShader);
+
+		m_Renderer.Sumbit(m_Box   , m_DepthShader);
+
+		m_Renderer.Sumbit(m_Ball  , m_DepthShader);
+
+		m_Renderer.EndFrame();
+		//------------End Shadow Pass------------
 
 
 		//------------Start Scene Pass-----------
@@ -136,10 +173,19 @@ void Application::Run()
 		m_Renderer.SetPipeline(m_TrianglePipeline);
 		m_Renderer.NewFrame(m_Camera);
 
-		m_Renderer.Sumbit(m_Plane, m_ColorShader);
-		m_Renderer.Sumbit(m_Light, m_ColorShader);
-		m_Renderer.Sumbit(m_Box  , m_TextureShader);
+		m_Renderer.SetShadowDepthTexture(m_ShadowFramebuffer.GetTexture());
 
+		m_Plane.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
+		m_Box.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
+
+		m_Renderer.Sumbit(m_Plane, m_ColorShadowShader);
+
+		m_Renderer.Sumbit(m_Box  , m_TextureShadowShader);
+
+		m_Renderer.Sumbit(m_Light, m_ColorShader);
+		m_Renderer.Sumbit(m_Ball , m_ColorShader);
+
+		m_Renderer.SetShadowDepthTexture(0);
 		m_Renderer.EndFrame();
 		//------------End Scene Pass------------
 
@@ -154,6 +200,11 @@ void Application::Run()
 		ImGui::Begin("Inspector");
 		auto& io = ImGui::GetIO();
 		ImGui::Text("FPS %.1f", io.Framerate);
+		glBindTexture(GL_TEXTURE_2D, m_ShadowFramebuffer.GetTexture());
+		// Direct the single red depth channel to populate the Red, Green, and Blue outputs simultaneously
+		GLint swizzleMask[] = { GL_RED, GL_RED, GL_RED, GL_ONE };
+		glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzleMask);
+		ImGui::Image((void*)(intptr_t)m_ShadowFramebuffer.GetTexture(), ImVec2(200.0f, 200.0f));
 		ImGui::End();
 		//----------------------------------------------
 

@@ -1,7 +1,7 @@
 #pragma once
 #include "Input.h"
 #include "ViewportCamera.h"
-#include "CopyCamera.h"
+#include "ShadowCamera.h"
 
 #include "renderer/Shader.h"
 #include "renderer/ImGui.h"
@@ -42,12 +42,15 @@ private:
 	
 	//framebufer
 	Framebuffer m_DefaultFramebuffer;
+	Framebuffer m_ShadowFramebuffer;
 
 	//pipelines
 	RenderPipeline m_TrianglePipeline;
+	RenderPipeline m_ShadowPipeline;
 
 	//cameras
 	ViewportCamera m_Camera = ViewportCamera(m_DefaultFramebuffer);
+	ShadowCamera m_ShadowCamera = ShadowCamera(m_ShadowFramebuffer);
 
 	//shaders
 	Shader m_TextureShader;
