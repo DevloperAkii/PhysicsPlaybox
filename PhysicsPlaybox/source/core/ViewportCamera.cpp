@@ -34,6 +34,7 @@ void ViewportCamera::Update(float deltaTime)
     ProcessKeyboard(deltaTime);
     ProcessMouseMovement();
     UpdateCameraVector();
+    m_Rotation = glm::quat_cast(m_ViewMatrix);
 }
 
 void ViewportCamera::SetPosition(glm::vec3 newPosition)
@@ -68,9 +69,14 @@ bool ViewportCamera::IsMoving()
     return m_Moving;
 }
 
-glm::vec3& ViewportCamera::GetCameraPosition()
+glm::vec3& ViewportCamera::GetPosition()
 {
     return m_Position;
+}
+
+glm::quat& ViewportCamera::GetRotation()
+{
+    return m_Rotation;
 }
 
 glm::vec3& ViewportCamera::GetForward()

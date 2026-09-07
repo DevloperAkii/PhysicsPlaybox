@@ -16,10 +16,10 @@
 #include <ImGuizmo.h>
 
 Application::Application() : m_Window({ 1280, 720, "Physics Playbox" }), m_DefaultFramebuffer({ 1280.0f, 720.0f }),
-m_ShadowFramebuffer({512.0f, 512.0f}),
+m_ShadowFramebuffer({1024.0f, 1024.0f}),
 m_TrianglePipeline
 (
-	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
+	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::EQUAL),
 	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
 	RenderPipeline::CullFaceData(true, RenderPipeline::CullFace::BACK),
 	(uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
@@ -31,6 +31,14 @@ m_ShadowPipeline
 	RenderPipeline::BlendData(false, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
 	RenderPipeline::CullFaceData(true, RenderPipeline::CullFace::FRONT),
 	(uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
+	RenderPipeline::PolygonType::TRIANGLES
+),
+m_SkyboxPipeline
+(
+	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LEQUAL),
+	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
+	RenderPipeline::CullFaceData(false, RenderPipeline::CullFace::BACK),
+	(uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
 	RenderPipeline::PolygonType::TRIANGLES
 )
 {
@@ -67,6 +75,8 @@ m_ShadowPipeline
 
 	m_DepthShader.Load(RESOURCE_PATH"shaders/DepthShader.glsl");
 	m_DepthQuadShader.Load(RESOURCE_PATH"shaders/DepthQuadShader.glsl");
+
+	m_SkyboxShader.Load(RESOURCE_PATH"shaders/SkyboxShader.glsl");
 
 	ImGuiLayer::Init();
 
@@ -111,18 +121,24 @@ m_ShadowPipeline
 	m_Wall_Left.SetPosition(glm::vec3(-5.0f, 1.0f, 0.0f));
 	m_Wall_Left.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
 
-	//box 1
+	//box
 	m_Box.Load(RESOURCE_PATH"models/Box/Box.obj");
 	m_Box.Setup();
 
-	m_Box.SetPosition(glm::vec3(0.0f, 2.0f, 0.0f));
+	//skybox
+	m_SkyboxCube = m_Box;
+	m_SkyboxCube.UploadUniform({ UniformType::Vec3, "u_AboveHorizonColor", glm::vec3(0.10f, 0.25f, 0.65f)});
+	m_SkyboxCube.UploadUniform({ UniformType::Vec3, "u_HorizonColor", glm::vec3(0.65f, 0.78f, 0.95f) });
+	m_SkyboxCube.UploadUniform({ UniformType::Vec3, "u_BelowHorizonColor", glm::vec3(0.15f, 0.16f, 0.18f) });
+
+	m_Box.SetPosition(glm::vec3(2.0f, 2.0f, 0.0f));
 	m_Box.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::BOX);
 
-	//box 2
+	//ball
 	m_Ball.Load(RESOURCE_PATH"models/Sphere.obj");
 	m_Ball.Setup();
 
-	m_Ball.SetPosition({ 0.0f, 4.0f, 0.0f });
+	m_Ball.SetPosition({ -2.0f, 4.0f, 0.0f });
 	m_Ball.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::SPHERE);
 	m_Ball.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
@@ -149,6 +165,8 @@ m_ShadowPipeline
 	//shadow framebuffer
 	m_ShadowFramebuffer.Setup(Framebuffer::AttachmentType::DEPTH_ATTACHMENT, Framebuffer::TextureFormat::DEPTH_COMPONENT,
 		Framebuffer::TextureParameter::CLAMP_TO_BORDER, true);
+
+
 }
 
 Application::~Application()
@@ -195,7 +213,7 @@ void Application::Run()
 		m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 		m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0 ,sizeof(CameraUniformBlock), &m_CameraUniformBlock));
 
-		m_ShadowCamera.SetPosition(m_Light.GetForward() * 5.0f);
+		m_ShadowCamera.SetPosition(m_Light.GetForward() * 6.0f);
 		m_ShadowCamera.Update(m_DeltaTime);
 		//----------------------------------------
 		#pragma endregion
@@ -221,10 +239,10 @@ void Application::Run()
 		m_Renderer.Sumbit(m_Box   , m_DepthShader);
 		m_Renderer.Sumbit(m_Ball  , m_DepthShader);
 
-		//m_Renderer.Sumbit(m_Wall_Front , m_DepthShader);
-		//m_Renderer.Sumbit(m_Wall_Back  , m_DepthShader);
-		//m_Renderer.Sumbit(m_Wall_Right , m_DepthShader);
-		//m_Renderer.Sumbit(m_Wall_Left  , m_DepthShader);
+		m_Renderer.Sumbit(m_Wall_Front , m_DepthShader);
+		m_Renderer.Sumbit(m_Wall_Back  , m_DepthShader);
+		m_Renderer.Sumbit(m_Wall_Right , m_DepthShader);
+		m_Renderer.Sumbit(m_Wall_Left  , m_DepthShader);
 
 		m_Renderer.EndFrame();
 		//------------End Shadow Pass------------
@@ -240,8 +258,8 @@ void Application::Run()
 
 		m_Renderer.SetShadowDepthTexture(m_ShadowFramebuffer.GetTexture());
 
-		m_Plane.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
-		m_Box.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetCameraPosition() });
+		m_Plane.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetPosition() });
+		m_Box.UploadUniform({ UniformType::Vec3, "viewPos", m_Camera.GetPosition() });
 
 		m_Renderer.Sumbit(m_Plane , m_ColorShadowShader);
 		m_Renderer.Sumbit(m_Box   , m_TextureShadowShader);
@@ -253,6 +271,9 @@ void Application::Run()
 		m_Renderer.Sumbit(m_Wall_Left  , m_TextureShader);
 		 
 		m_Renderer.Sumbit(m_Light, m_ColorShader);
+
+		m_Renderer.SetPipeline(m_SkyboxPipeline);
+		m_Renderer.Sumbit(m_SkyboxCube, m_SkyboxShader);
 
 		m_Renderer.SetShadowDepthTexture(0);
 		m_Renderer.EndFrame();

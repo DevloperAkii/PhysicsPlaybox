@@ -51,6 +51,7 @@ private:
 	//pipelines
 	RenderPipeline m_TrianglePipeline;
 	RenderPipeline m_ShadowPipeline;
+	RenderPipeline m_SkyboxPipeline;
 
 	//cameras
 	ViewportCamera m_Camera = ViewportCamera(m_DefaultFramebuffer);
@@ -63,6 +64,7 @@ private:
 	Shader m_ColorShadowShader;
 	Shader m_DepthShader;
 	Shader m_DepthQuadShader;
+	Shader m_SkyboxShader;
 
 	//models
 	Model m_Plane;
@@ -74,6 +76,8 @@ private:
 	Model m_Wall_Back;
 
 	Model m_Box;
+	Model m_SkyboxCube;
+
 	Model m_Ball;
 	Model m_Light;
 

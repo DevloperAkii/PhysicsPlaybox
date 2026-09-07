@@ -1,5 +1,6 @@
 #pragma once
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 #include "Window.h"
 #include "Renderer/Camera.h"
@@ -24,7 +25,8 @@ public:
 	void SetBackgroundColor(glm::vec4 newColor);
 	bool IsMoving();
 
-	glm::vec3& GetCameraPosition();
+	glm::vec3& GetPosition();
+	glm::quat& GetRotation();
 	glm::vec3& GetForward();
 private:
 	void UpdateCameraVector();
@@ -38,6 +40,8 @@ private:
 	glm::vec3 m_Up = glm::vec3(0.0f, 1.0f, 0.0f);
 	glm::vec3 m_Right = glm::vec3(1.0f, 0.0f, 0.0f);
 	glm::vec3 m_WorldUp = glm::vec3(0.0f, 1.0f, 0.0f);
+
+	glm::quat m_Rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 
 	float m_LastX = 0.0f;
 	float m_LastY = 0.0f;
