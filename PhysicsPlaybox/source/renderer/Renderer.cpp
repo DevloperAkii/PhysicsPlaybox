@@ -2,6 +2,7 @@
 
 #include <print>
 #include <GLFW/glfw3.h>
+#include <glm/gtc/type_ptr.hpp>
 
 uint32_t glCheckError_(const char* file, int line)
 {
@@ -226,4 +227,55 @@ void Renderer::DrawCommand(RenderCommand cmd)
 		glCheckError();
 	}
 	glActiveTexture(GL_TEXTURE0); glCheckError();
+}
+
+bool Renderer::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, Model& targetModel)
+{
+	ImGuizmo::BeginFrame();
+
+	auto& io = ImGui::GetIO();
+	ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
+
+	const float* viewPtr = glm::value_ptr(viewMatrix);
+	const float* projPtr = glm::value_ptr(projectionMatrix);
+
+	// Fetch the updated model matrix reference
+	glm::mat4& modelMatrix = targetModel.GetModelMatrix();
+	float* objectPtr = glm::value_ptr(modelMatrix);
+
+	// Draw the gizmo
+	bool manipulating = ImGuizmo::Manipulate(
+		viewPtr,
+		projPtr,
+		m_CurrentOperation,
+		m_CurrentMode,
+		objectPtr
+	);
+
+	if (ImGuizmo::IsUsing())
+	{
+		glm::vec3 translation;
+		glm::vec3 rotationEulerDegrees; // ImGuizmo outputs degrees
+		glm::vec3 scale;
+
+		// Decompose the modified matrix pointer
+		ImGuizmo::DecomposeMatrixToComponents(
+			objectPtr,
+			glm::value_ptr(translation),
+			glm::value_ptr(rotationEulerDegrees),
+			glm::value_ptr(scale)
+		);
+
+		// 1. Direct assignments for vectors
+		targetModel.SetPosition(translation);
+		targetModel.SetScale(scale);
+
+		// 2. Convert Euler degrees to Radians, then to Quaternion
+		glm::vec3 rotationEulerRadians = glm::radians(rotationEulerDegrees);
+		targetModel.SetRotation(glm::quat(rotationEulerRadians));
+		targetModel.SyncToPhysics();
+	}
+
+
+	return manipulating;
 }

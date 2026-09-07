@@ -142,6 +142,11 @@ public:
 	void Sumbit(Grid& grid, Shader& shader);
 	void Sumbit(RenderCommand& command);
 	void EndFrame();
+
+	static bool RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, Model& targetModel);
+public:
+	inline static ImGuizmo::OPERATION m_CurrentOperation = ImGuizmo::TRANSLATE;
+	inline static ImGuizmo::MODE m_CurrentMode = ImGuizmo::LOCAL;
 private:
 	void DrawCommand(RenderCommand cmd);
 private:
