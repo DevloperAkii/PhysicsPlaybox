@@ -16,6 +16,14 @@ struct alignas(16) DirectionalLight
 	float positionPadding = 0.0f;
 };
 
+struct GameObject 
+{
+	std::string name;
+	Model Model;
+	Shader& Shader;
+	int Id;
+};
+
 class GameScene 
 {
 public:
@@ -26,10 +34,13 @@ public:
 	void PhysicsUpdate(float timeStep);
 	void Render(Renderer& renderer);
 	void ImGuiRender();
+	void DrawHierarchy(const GameObject& gameobject);
 private:
 	reactphysics3d::PhysicsCommon m_PhysicsCommon;
 	reactphysics3d::PhysicsWorld* m_PhysicsWorld;
 	reactphysics3d::PhysicsWorld::WorldSettings m_Settings;
+
+	int m_SelectedGameobject = 0;
 
 	RenderPipeline m_TrianglePipeline;
 	RenderPipeline m_SkyboxPipeline;
@@ -47,6 +58,8 @@ private:
 	Model m_Light;
 	Model m_Ball;
 	Model m_SkyboxCube;
+
+	std::vector<GameObject> m_GameObjects;
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;

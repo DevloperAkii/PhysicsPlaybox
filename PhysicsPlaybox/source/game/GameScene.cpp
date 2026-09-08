@@ -67,6 +67,13 @@ m_SkyboxPipeline
 
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
+
+	//Add GameObjects
+	m_GameObjects.push_back({ "Plane" , m_Plane , m_ColorShader   , 0 });
+	m_GameObjects.push_back({ "Box"   , m_Box   , m_TextureShader , 1 });
+	m_GameObjects.push_back({ "Ball"  , m_Ball  , m_ColorShader   , 2 });
+	m_GameObjects.push_back({ "Light" , m_Light , m_ColorShader   , 3 });
+
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
 }
@@ -82,7 +89,7 @@ void GameScene::Update(float deltaTime)
 	m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
 	m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 
-	m_LightBlock.Direction = m_Light.GetForward();
+	m_LightBlock.Direction = m_GameObjects[3].Model.GetForward();
 
 	//Guizmo Settings
 	if (!m_Camera.IsMoving())
@@ -111,9 +118,8 @@ void GameScene::PhysicsUpdate(float timeStep)
 	m_PhysicsWorld->update(timeStep);
 	for (int i = 0; i < 80; i++) 
 	{
-		m_Plane.SyncFromPhysics();
-		m_Ball.SyncFromPhysics();
-		m_Box.SyncFromPhysics();
+		//Update Physics GameObjects
+		//for (auto& gameobject : m_GameObjects) gameobject.Model.SyncFromPhysics();
 	}
 }
 
@@ -130,10 +136,7 @@ void GameScene::Render(Renderer& renderer)
 
 	renderer.NewFrame(m_Camera);
 
-	renderer.Sumbit(m_Plane , m_ColorShader);
-	renderer.Sumbit(m_Light , m_ColorShader);
-	renderer.Sumbit(m_Ball  , m_ColorShader);
-	renderer.Sumbit(m_Box   , m_TextureShader);
+	for (auto& gameobject : m_GameObjects) renderer.Sumbit(gameobject.Model, gameobject.Shader);
 
 	renderer.SetPipeline(m_SkyboxPipeline);
 	renderer.Sumbit(m_SkyboxCube, m_SkyboxShader);
@@ -144,14 +147,58 @@ void GameScene::Render(Renderer& renderer)
 void GameScene::ImGuiRender()
 {
 	//------------Render ImGuizmo------------
-	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Light);
+	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_GameObjects[m_SelectedGameobject].Model);
 	//---------------------------------------
 
 	//------------Render ImGui Inspector------------
 	ImGui::Begin("Inspector");
 	auto& io = ImGui::GetIO();
 	ImGui::Text("FPS %.1f", io.Framerate);
+	for (auto& gameobject : m_GameObjects) DrawHierarchy(gameobject);
+	if (ImGui::BeginPopupContextWindow())
+	{
+		if (ImGui::Button("Add New Cube"))
+		{
+			// Insert your logic here to add a new item
+			GameObject newGameobject = { "Box_" + std::to_string((int)(m_GameObjects.size())), m_Box, m_TextureShader, (int)(m_GameObjects.size()) };
+			newGameobject.Model.SetPosition(glm::vec3(0.0f, 1.0f, 0.0f));
+			m_GameObjects.push_back(newGameobject);
+			m_SelectedGameobject = m_GameObjects.size() - 1;
+
+			ImGui::CloseCurrentPopup(); // Optional: closes the menu after clicking
+		}
+		ImGui::EndPopup();
+	}
 	ImGui::End();
 	//----------------------------------------------
 
+}
+
+void GameScene::DrawHierarchy(const GameObject& gameobject)
+{
+	// 1. Setup flags based on state
+	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
+
+	if (m_SelectedGameobject == gameobject.Id) {
+		flags |= ImGuiTreeNodeFlags_Selected; // Highlights if selected
+	}
+
+	// 2. Uniquely identify the node in ImGui using PushID or the pointer variant
+	// This prevents conflicts if multiple nodes share the same name string
+	ImGui::PushID(gameobject.Id);
+
+	// 3. Render the tree node
+	// Using "##" hides the string ID part from the UI text label
+	std::string label = gameobject.name + "##" + std::to_string(gameobject.Id);
+	bool isNodeOpen = ImGui::TreeNodeEx(label.c_str(), flags);
+
+	// 4. Handle user interaction
+	if (ImGui::IsItemClicked()) {
+		m_SelectedGameobject = gameobject.Id;
+	}
+
+	// 5. If open, recursively process children
+	if (isNodeOpen) ImGui::TreePop(); // Must pop if TreeNodeEx returned true
+
+	ImGui::PopID();
 }
