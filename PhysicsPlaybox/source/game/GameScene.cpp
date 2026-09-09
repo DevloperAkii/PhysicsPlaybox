@@ -21,7 +21,7 @@ m_SkyboxPipeline
 )
 {
 	m_Settings.defaultVelocitySolverNbIterations = 8;
-	m_Settings.isSleepingEnabled = false;
+	m_Settings.isSleepingEnabled = true;
 	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
 	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
 
@@ -61,11 +61,6 @@ m_SkyboxPipeline
 	//Light
 	m_Light.Load(RESOURCE_PATH"models/Sunlight.obj");
 	m_Light.Setup();
-
-	m_Light.SetPosition({ 0.0f, 4.0f, 0.0f });
-	m_Light.Rotate(-45.0f, glm::vec3(1.0f, 0.0f, 0.0f));
-	//m_Light.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
-
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
@@ -88,6 +83,11 @@ m_SkyboxPipeline
 	m_BallGameObject.AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
 	m_BallGameObject.transform.Position = glm::vec3(0.0f, 10.0f, 0.0f);
 	m_BallGameObject.Init();
+
+	m_LightGameObject.AddComponet<MeshRenderer>(m_Renderer, m_Light, m_ColorShader);
+	m_LightGameObject.transform.Position = glm::vec3(0.0f, 4.0f, 0.0f);
+	m_LightGameObject.transform.Rotation = glm::rotate(m_LightGameObject.transform.Rotation, glm::radians(-45.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+	m_LightGameObject.Init();
 }
 
 GameScene::~GameScene()
@@ -101,7 +101,7 @@ void GameScene::Update(float deltaTime)
 	m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
 	m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 
-	m_LightBlock.Direction = m_Light.GetForward();
+	m_LightBlock.Direction = m_LightGameObject.transform.Rotation * glm::vec3(0.0f, 0.0f, 1.0f);
 
 	if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_SPACE)) m_Play = !m_Play ? true : false;
 
@@ -134,6 +134,7 @@ void GameScene::PhysicsUpdate(float timeStep)
 	m_PlaneGameObject.PhysicsUpdate();
 	m_BoxGameObject.PhysicsUpdate();
 	m_BallGameObject.PhysicsUpdate();
+	m_LightGameObject.PhysicsUpdate();
 }
 
 void GameScene::Render(Renderer& renderer)
@@ -149,12 +150,10 @@ void GameScene::Render(Renderer& renderer)
 
 	renderer.NewFrame(m_Camera);
 
-	m_Light.UploadUniform({ UniformType::Mat4, "u_ModelMatrix", m_Light.GetModelMatrix() });
-	renderer.Sumbit(m_Light, m_ColorShader);
-
 	m_PlaneGameObject.Update();
 	m_BoxGameObject.Update();
 	m_BallGameObject.Update();
+	m_LightGameObject.Update();
 
 	renderer.SetPipeline(m_SkyboxPipeline);
 	renderer.Sumbit(m_SkyboxCube, m_SkyboxShader);
@@ -165,7 +164,7 @@ void GameScene::Render(Renderer& renderer)
 void GameScene::ImGuiRender()
 {
 	//------------Render ImGuizmo------------
-	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Light);
+	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_BoxGameObject);
 	//---------------------------------------
 
 	//------------Render ImGui Inspector------------

@@ -77,7 +77,7 @@ void Application::Run()
 
 		//------------Start Imgui Pass------------
 		ImGuiLayer::StartFrame();
-		//m_GameScene.ImGuiRender();
+		m_GameScene.ImGuiRender();
 		ImGuiLayer::EndFrame();
 		//------------End Imgui Pass-------------
 

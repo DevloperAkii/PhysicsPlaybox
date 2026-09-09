@@ -9,6 +9,9 @@
 #include "Model.h"
 #include "Grid.h"
 
+#include "game/GameObject.h"
+#include "game/components/Rigidbody.h"
+
 uint32_t glCheckError_(const char* file, int line);
 
 struct Texture 
@@ -143,7 +146,7 @@ public:
 	void Sumbit(RenderCommand& command);
 	void EndFrame();
 
-	static bool RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, Model& targetModel);
+	static bool RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, GameObject& gameObject);
 public:
 	inline static ImGuizmo::OPERATION m_CurrentOperation = ImGuizmo::TRANSLATE;
 	inline static ImGuizmo::MODE m_CurrentMode = ImGuizmo::LOCAL;

@@ -23,11 +23,11 @@ public:
 
 	}
 	template<typename TComponent>
-	Component* GetComponent() 
+	TComponent* GetComponent()
 	{
 		for (auto& component : m_Components) {
-			TComponent* component = dynamic_cast<TComponent*>(component);
-			if (component != nullptr) return component;
+			TComponent* comp = dynamic_cast<TComponent*>(component.get());
+			if (comp != nullptr) return comp;
 		}
 		return nullptr;
 	}

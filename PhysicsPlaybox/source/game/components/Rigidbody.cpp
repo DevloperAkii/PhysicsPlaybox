@@ -39,21 +39,21 @@ void Rigidbody::Init()
 		Collider* collider = dynamic_cast<Collider*>(component.get());
 		if (collider)
 		{
-			//reactphysics3d::Vector3 pos =
-			//{
-			//	collider->Bound.Position.x,
-			//	collider->Bound.Position.y,
-			//	collider->Bound.Position.z
-			//};
+			reactphysics3d::Vector3 pos =
+			{
+				collider->Bound.Position.x,
+				collider->Bound.Position.y,
+				collider->Bound.Position.z
+			};
 
-			//reactphysics3d::Quaternion rot =
-			//{
-			//	collider->Bound.Rotation.x,
-			//	collider->Bound.Rotation.y,
-			//	collider->Bound.Rotation.z,
-			//	collider->Bound.Rotation.w
-			//};
-			reactphysics3d::Transform transform = reactphysics3d::Transform::identity();
+			reactphysics3d::Quaternion rot =
+			{
+				collider->Bound.Rotation.x,
+				collider->Bound.Rotation.y,
+				collider->Bound.Rotation.z,
+				collider->Bound.Rotation.w
+			};
+			reactphysics3d::Transform transform = reactphysics3d::Transform(pos, rot);
 			m_Rigidbody->addCollider(collider->Shape, transform);
 			m_Collider = collider;
 		}
@@ -76,4 +76,42 @@ void Rigidbody::PhysicsUpdate()
 	// Sync Rotation (GLM constructor reads w, x, y, z layout context)
 	const reactphysics3d::Quaternion& rot = rigidbodyTransform.getOrientation();
 	transform.Rotation = glm::quat(rot.w, rot.x, rot.y, rot.z);
+}
+
+void Rigidbody::SetPosition(glm::vec3 newPosition)
+{
+	m_RigidbodyLocalPosition = newPosition;
+	reactphysics3d::Vector3 pos =
+	{
+		m_RigidbodyLocalPosition.x,
+		m_RigidbodyLocalPosition.y,
+		m_RigidbodyLocalPosition.z,
+	};
+	reactphysics3d::Quaternion rot =
+	{
+		m_RigidbodyLocalRotation.x,
+		m_RigidbodyLocalRotation.y,
+		m_RigidbodyLocalRotation.z,
+		m_RigidbodyLocalRotation.w,
+	};
+	m_Rigidbody->setTransform(reactphysics3d::Transform(pos, rot));
+}
+
+void Rigidbody::SetRotation(glm::quat newRotation)
+{
+	m_RigidbodyLocalRotation = newRotation;
+	reactphysics3d::Vector3 pos =
+	{
+		m_RigidbodyLocalPosition.x,
+		m_RigidbodyLocalPosition.y,
+		m_RigidbodyLocalPosition.z,
+	};
+	reactphysics3d::Quaternion rot =
+	{
+		m_RigidbodyLocalRotation.x,
+		m_RigidbodyLocalRotation.y,
+		m_RigidbodyLocalRotation.z,
+		m_RigidbodyLocalRotation.w,
+	};
+	m_Rigidbody->setTransform(reactphysics3d::Transform(pos, rot));
 }

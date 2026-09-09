@@ -63,6 +63,7 @@ private:
 	GameObject m_PlaneGameObject = GameObject("Plane");
 	GameObject m_BoxGameObject = GameObject("Box");
 	GameObject m_BallGameObject = GameObject("Ball");
+	GameObject m_LightGameObject = GameObject("Light");
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;

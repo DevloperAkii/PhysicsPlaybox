@@ -228,7 +228,7 @@ void Renderer::DrawCommand(RenderCommand cmd)
 	glActiveTexture(GL_TEXTURE0); glCheckError();
 }
 
-bool Renderer::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, Model& targetModel)
+bool Renderer::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, GameObject& gameObject)
 {
 	ImGuizmo::BeginFrame();
 
@@ -239,8 +239,7 @@ bool Renderer::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionM
 	const float* projPtr = glm::value_ptr(projectionMatrix);
 
 	// Fetch the updated model matrix reference
-	glm::mat4& modelMatrix = targetModel.GetModelMatrix();
-	float* objectPtr = glm::value_ptr(modelMatrix);
+	float* objectPtr = glm::value_ptr(gameObject.transform.GetModelMatrix());
 
 	// Draw the gizmo
 	bool manipulating = ImGuizmo::Manipulate(
@@ -266,15 +265,20 @@ bool Renderer::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionM
 		);
 
 		// 1. Direct assignments for vectors
-		targetModel.SetPosition(translation);
-		targetModel.SetScale(scale);
+		gameObject.transform.Position = translation;
+		gameObject.transform.Scale = scale;
 
 		// 2. Convert Euler degrees to Radians, then to Quaternion
 		glm::vec3 rotationEulerRadians = glm::radians(rotationEulerDegrees);
-		targetModel.SetRotation(glm::quat(rotationEulerRadians));
-		targetModel.SyncToPhysics();
+		gameObject.transform.Rotation = glm::quat(rotationEulerRadians);
+		//targetModel.SyncToPhysics();
+
+		Rigidbody* rigidbody = gameObject.GetComponent<Rigidbody>();
+		if (rigidbody) 
+		{
+			rigidbody->SetPosition(gameObject.transform.Position);
+			rigidbody->SetRotation(gameObject.transform.Rotation);
+		}
 	}
-
-
 	return manipulating;
 }
