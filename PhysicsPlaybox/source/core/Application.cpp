@@ -18,7 +18,7 @@
 Application::Application() : 
 	m_Window({ 1280, 720, "Physics Playbox" }),
 	m_DefaultFramebuffer({ 1280.0f, 720.0f }),
-	m_GameScene(m_DefaultFramebuffer)
+	m_GameScene(m_Renderer, m_DefaultFramebuffer)
 {
 	m_Window.SetWindowKeyEvent([&](int key, int scancode, int action, int mods)
 		{
@@ -77,7 +77,7 @@ void Application::Run()
 
 		//------------Start Imgui Pass------------
 		ImGuiLayer::StartFrame();
-		m_GameScene.ImGuiRender();
+		//m_GameScene.ImGuiRender();
 		ImGuiLayer::EndFrame();
 		//------------End Imgui Pass-------------
 

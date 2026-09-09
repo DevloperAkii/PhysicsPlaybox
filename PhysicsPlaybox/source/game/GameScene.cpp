@@ -2,7 +2,7 @@
 #include "core/Application.h"
 #include <print>
 
-GameScene::GameScene(Framebuffer& defaultFramebuffer) : m_DefaultFramebuffer(defaultFramebuffer),
+GameScene::GameScene(Renderer& renderer, Framebuffer& defaultFramebuffer) : m_Renderer(renderer), m_DefaultFramebuffer(defaultFramebuffer),
 m_TrianglePipeline
 (
 	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
@@ -25,6 +25,14 @@ m_SkyboxPipeline
 	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
 	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
 
+	rp3d::DebugRenderer& debugRenderer = m_PhysicsWorld->getDebugRenderer();
+
+	// 2. Enable the renderer
+	debugRenderer.setIsDebugItemDisplayed(rp3d::DebugRenderer::DebugItem::COLLIDER_AABB, true);
+	debugRenderer.setIsDebugItemDisplayed(rp3d::DebugRenderer::DebugItem::COLLIDER_BROADPHASE_AABB, true);
+	// Choose to display the actual collision shapes (spheres, boxes, capsules, etc.)
+	debugRenderer.setIsDebugItemDisplayed(rp3d::DebugRenderer::DebugItem::COLLISION_SHAPE, true);
+
 	//Shader
 	m_TextureShader.Load(RESOURCE_PATH"shaders/TextureShader.glsl");
 	m_ColorShader.Load(RESOURCE_PATH"shaders/ColorShader.glsl");
@@ -33,23 +41,16 @@ m_SkyboxPipeline
 	//Plane
 	m_Plane.Load(RESOURCE_PATH"models/Plane.obj");
 	m_Plane.Setup();
-
-	m_Plane.SetScale(glm::vec3(50.0f, 0.1f, 50.0f));
 	m_Plane.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
-	m_Plane.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
 
 	//Box
 	m_Box.Load(RESOURCE_PATH"models/Box/Box.obj");
 	m_Box.Setup();
-	m_Box.SetPosition(glm::vec3(0.0f, 1.0f, 0.0f));
-	m_Box.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::BOX);
 
 	//Ball
 	m_Ball.Load(RESOURCE_PATH"models/Ball.obj");
 	m_Ball.Setup();
-
-	m_Ball.SetPosition(glm::vec3(1.0f, 4.0f, 0.0f));
-	m_Ball.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC, PhysicsShapeType::SPHERE);
+	m_Ball.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	//Skybox Cube
 	m_SkyboxCube = m_Box;
@@ -63,19 +64,30 @@ m_SkyboxPipeline
 
 	m_Light.SetPosition({ 0.0f, 4.0f, 0.0f });
 	m_Light.Rotate(-45.0f, glm::vec3(1.0f, 0.0f, 0.0f));
-	m_Light.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
+	//m_Light.InitPhysics(m_PhysicsCommon, m_PhysicsWorld, reactphysics3d::BodyType::STATIC, PhysicsShapeType::BOX);
 
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
-
-	//Add GameObjects
-	m_GameObjects.push_back({ "Plane" , m_Plane , m_ColorShader   , 0 });
-	m_GameObjects.push_back({ "Box"   , m_Box   , m_TextureShader , 1 });
-	m_GameObjects.push_back({ "Ball"  , m_Ball  , m_ColorShader   , 2 });
-	m_GameObjects.push_back({ "Light" , m_Light , m_ColorShader   , 3 });
-
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
+
+	m_PlaneGameObject.AddComponet<MeshRenderer>(m_Renderer, m_Plane, m_ColorShader);
+	m_PlaneGameObject.AddComponet<BoxCollider>(&m_PhysicsCommon);
+	m_PlaneGameObject.AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
+	m_PlaneGameObject.transform.Scale = glm::vec3(20.0f, 0.1f, 20.0f);
+	m_PlaneGameObject.Init();
+
+	m_BoxGameObject.AddComponet<MeshRenderer>(m_Renderer, m_Box, m_TextureShader);
+	m_BoxGameObject.AddComponet<BoxCollider>(&m_PhysicsCommon);
+	m_BoxGameObject.AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
+	m_BoxGameObject.transform.Position = glm::vec3(0.5f, 6.0f, 0.0f);
+	m_BoxGameObject.Init();
+
+	m_BallGameObject.AddComponet<MeshRenderer>(m_Renderer, m_Ball, m_ColorShader);
+	m_BallGameObject.AddComponet<SphereCollider>(&m_PhysicsCommon);
+	m_BallGameObject.AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
+	m_BallGameObject.transform.Position = glm::vec3(0.0f, 10.0f, 0.0f);
+	m_BallGameObject.Init();
 }
 
 GameScene::~GameScene()
@@ -89,7 +101,9 @@ void GameScene::Update(float deltaTime)
 	m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
 	m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
 
-	m_LightBlock.Direction = m_GameObjects[3].Model.GetForward();
+	m_LightBlock.Direction = m_Light.GetForward();
+
+	if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_SPACE)) m_Play = !m_Play ? true : false;
 
 	//Guizmo Settings
 	if (!m_Camera.IsMoving())
@@ -116,11 +130,10 @@ void GameScene::Update(float deltaTime)
 void GameScene::PhysicsUpdate(float timeStep)
 {
 	m_PhysicsWorld->update(timeStep);
-	for (int i = 0; i < 80; i++) 
-	{
-		//Update Physics GameObjects
-		//for (auto& gameobject : m_GameObjects) gameobject.Model.SyncFromPhysics();
-	}
+
+	m_PlaneGameObject.PhysicsUpdate();
+	m_BoxGameObject.PhysicsUpdate();
+	m_BallGameObject.PhysicsUpdate();
 }
 
 void GameScene::Render(Renderer& renderer)
@@ -136,7 +149,12 @@ void GameScene::Render(Renderer& renderer)
 
 	renderer.NewFrame(m_Camera);
 
-	for (auto& gameobject : m_GameObjects) renderer.Sumbit(gameobject.Model, gameobject.Shader);
+	m_Light.UploadUniform({ UniformType::Mat4, "u_ModelMatrix", m_Light.GetModelMatrix() });
+	renderer.Sumbit(m_Light, m_ColorShader);
+
+	m_PlaneGameObject.Update();
+	m_BoxGameObject.Update();
+	m_BallGameObject.Update();
 
 	renderer.SetPipeline(m_SkyboxPipeline);
 	renderer.Sumbit(m_SkyboxCube, m_SkyboxShader);
@@ -147,58 +165,29 @@ void GameScene::Render(Renderer& renderer)
 void GameScene::ImGuiRender()
 {
 	//------------Render ImGuizmo------------
-	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_GameObjects[m_SelectedGameobject].Model);
+	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), m_Light);
 	//---------------------------------------
 
 	//------------Render ImGui Inspector------------
 	ImGui::Begin("Inspector");
 	auto& io = ImGui::GetIO();
 	ImGui::Text("FPS %.1f", io.Framerate);
-	for (auto& gameobject : m_GameObjects) DrawHierarchy(gameobject);
-	if (ImGui::BeginPopupContextWindow())
-	{
-		if (ImGui::Button("Add New Cube"))
-		{
-			// Insert your logic here to add a new item
-			GameObject newGameobject = { "Box_" + std::to_string((int)(m_GameObjects.size())), m_Box, m_TextureShader, (int)(m_GameObjects.size()) };
-			newGameobject.Model.SetPosition(glm::vec3(0.0f, 1.0f, 0.0f));
-			m_GameObjects.push_back(newGameobject);
-			m_SelectedGameobject = m_GameObjects.size() - 1;
-
-			ImGui::CloseCurrentPopup(); // Optional: closes the menu after clicking
-		}
-		ImGui::EndPopup();
-	}
 	ImGui::End();
 	//----------------------------------------------
 
 }
 
-void GameScene::DrawHierarchy(const GameObject& gameobject)
-{
-	// 1. Setup flags based on state
-	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
-
-	if (m_SelectedGameobject == gameobject.Id) {
-		flags |= ImGuiTreeNodeFlags_Selected; // Highlights if selected
-	}
-
-	// 2. Uniquely identify the node in ImGui using PushID or the pointer variant
-	// This prevents conflicts if multiple nodes share the same name string
-	ImGui::PushID(gameobject.Id);
-
-	// 3. Render the tree node
-	// Using "##" hides the string ID part from the UI text label
-	std::string label = gameobject.name + "##" + std::to_string(gameobject.Id);
-	bool isNodeOpen = ImGui::TreeNodeEx(label.c_str(), flags);
-
-	// 4. Handle user interaction
-	if (ImGui::IsItemClicked()) {
-		m_SelectedGameobject = gameobject.Id;
-	}
-
-	// 5. If open, recursively process children
-	if (isNodeOpen) ImGui::TreePop(); // Must pop if TreeNodeEx returned true
-
-	ImGui::PopID();
-}
+//void GameScene::DrawHierarchy(const Gameobject& gameobject)
+//{
+//	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
+//	if (m_SelectedGameobject == gameobject.Id) flags |= ImGuiTreeNodeFlags_Selected;
+//
+//	ImGui::PushID(gameobject.Id);
+//	std::string label = gameobject.name + "##" + std::to_string(gameobject.Id);
+//	bool isNodeOpen = ImGui::TreeNodeEx(label.c_str(), flags);
+//
+//	if (ImGui::IsItemClicked()) m_SelectedGameobject = gameobject.Id;
+//	if (isNodeOpen) ImGui::TreePop();
+//
+//	ImGui::PopID();
+//}

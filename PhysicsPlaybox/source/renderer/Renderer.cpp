@@ -137,7 +137,6 @@ void Renderer::Sumbit(Model& model, Shader& shader)
 		}
 
 		if(m_ShdadowMap) cmd.Textures.push_back({ "u_ShadowMap", m_ShdadowMap});
-		model.UploadUniform({ UniformType::Mat4, "u_ModelMatrix", model.GetModelMatrix() });
 
 		cmd.Uniforms = model.GetUniforms();
 		cmd.Lit = true;

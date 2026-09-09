@@ -4,6 +4,12 @@
 #include "renderer/Model.h"
 #include "core/ViewportCamera.h"
 
+#include "game/GameObject.h"
+#include "game/components/MeshRenderer.h"
+#include "game/components/Rigidbody.h"
+#include "game/components/collider/BoxCollider.h"
+#include "game/components/collider/SphereCollider.h"
+
 struct CameraUniformBlock
 {
 	glm::mat4 ViewMatrix = glm::mat4(1.0f);
@@ -16,31 +22,26 @@ struct alignas(16) DirectionalLight
 	float positionPadding = 0.0f;
 };
 
-struct GameObject 
-{
-	std::string name;
-	Model Model;
-	Shader& Shader;
-	int Id;
-};
 
 class GameScene 
 {
 public:
-	GameScene(Framebuffer& defaultFramebuffer);
+	GameScene(Renderer& renderer, Framebuffer& defaultFramebuffer);
 	~GameScene();
 
 	void Update(float deltaTime);
 	void PhysicsUpdate(float timeStep);
 	void Render(Renderer& renderer);
 	void ImGuiRender();
-	void DrawHierarchy(const GameObject& gameobject);
+	//void DrawHierarchy(const Gameobject& gameobject);
 private:
 	reactphysics3d::PhysicsCommon m_PhysicsCommon;
 	reactphysics3d::PhysicsWorld* m_PhysicsWorld;
 	reactphysics3d::PhysicsWorld::WorldSettings m_Settings;
+	Renderer& m_Renderer;
 
 	int m_SelectedGameobject = 0;
+	bool m_Play = false;
 
 	RenderPipeline m_TrianglePipeline;
 	RenderPipeline m_SkyboxPipeline;
@@ -59,7 +60,9 @@ private:
 	Model m_Ball;
 	Model m_SkyboxCube;
 
-	std::vector<GameObject> m_GameObjects;
+	GameObject m_PlaneGameObject = GameObject("Plane");
+	GameObject m_BoxGameObject = GameObject("Box");
+	GameObject m_BallGameObject = GameObject("Ball");
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;
