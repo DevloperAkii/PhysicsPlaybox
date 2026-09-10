@@ -116,7 +116,13 @@ void Renderer::NewFrame(Camera& camera)
 
 	glm::vec4 color = camera.GetBackgroundColor();
 	glClearColor(color.r, color.g, color.b, color.a); glCheckError();
-	glClear((uint32_t)m_CurrentPipeline->Bit); glCheckError();
+
+	uint32_t clearBit = 0;
+	if (m_CurrentPipeline->Bit) 
+	{
+		clearBit = m_CurrentPipeline->Bit;
+		glClear(clearBit); glCheckError();
+	}
 }
 
 void Renderer::Sumbit(Model& model, Shader& shader)

@@ -21,8 +21,8 @@ public:
 	void SetPosition(glm::vec3 newPosition);
 	void SetRotation(glm::quat newRotation);
 private:
-	reactphysics3d::RigidBody* m_Rigidbody;
-	reactphysics3d::PhysicsWorld* m_PhysicsWorld;
+	reactphysics3d::RigidBody* m_Rigidbody = nullptr;
+	reactphysics3d::PhysicsWorld* m_PhysicsWorld = nullptr;
 	reactphysics3d::BodyType m_BodyType;
 	Collider* m_Collider = nullptr;
 

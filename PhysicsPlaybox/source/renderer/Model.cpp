@@ -95,33 +95,6 @@ void Model::Setup()
 	}
 	for (auto& mat : m_Materials) 
 	{
-		//if (mat.MaterialIndex == 0 && mat.Textures.size() == 0) 
-		//{
-		//	MeshTexture errorTexture;
-
-		//	unsigned char errorTextureData[] = 
-		//	{
-		//		255, 0, 255,	255, 0, 255,
-		//		255, 0, 255,	255, 0, 255  
-		//	};
-
-		//	glGenTextures(1, &errorTexture.TextureID);
-		//	glBindTexture(GL_TEXTURE_2D, errorTexture.TextureID);
-
-		//	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-		//	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_UNSIGNED_BYTE, errorTextureData);
-
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-		//	glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-
-		//	mat.Textures.push_back(errorTexture);
-		//	break;
-		//}
 		for (auto& tex : mat.Textures) 
 		{
 			tex.TextureID = TextureFromFile(tex.TexturePath);
@@ -323,5 +296,20 @@ uint32_t Model::TextureFromFile(std::string const& path)
 	}
 
 	return textureID;
+}
+
+std::vector<Vertex> Model::GetVertices() const
+{
+	std::vector<Vertex> vertices;
+
+	for (const auto& mesh : Meshes)
+	{
+		for (const auto& vertex : mesh.Vertices)
+		{
+			vertices.push_back(vertex);
+		}
+	}
+
+	return vertices;
 }
 

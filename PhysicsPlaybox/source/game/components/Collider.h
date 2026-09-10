@@ -19,5 +19,5 @@ public:
 	virtual ~Collider() {};
 public:
 	Bounds Bound;
-	reactphysics3d::CollisionShape* Shape;
+	reactphysics3d::CollisionShape* Shape = nullptr;
 };

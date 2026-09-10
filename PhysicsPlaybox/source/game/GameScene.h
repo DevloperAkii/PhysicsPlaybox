@@ -9,6 +9,8 @@
 #include "game/components/Rigidbody.h"
 #include "game/components/collider/BoxCollider.h"
 #include "game/components/collider/SphereCollider.h"
+#include "game/components/collider/ConvexCollider.h"
+#include "game/components/collider/ConcaveCollider.h"
 
 struct CameraUniformBlock
 {
@@ -58,12 +60,15 @@ private:
 	Model m_Box;
 	Model m_Light;
 	Model m_Ball;
+	Model m_Dragon;
 	Model m_SkyboxCube;
 
 	GameObject m_PlaneGameObject = GameObject("Plane");
 	GameObject m_BoxGameObject = GameObject("Box");
 	GameObject m_BallGameObject = GameObject("Ball");
 	GameObject m_LightGameObject = GameObject("Light");
+	GameObject m_DragonGameObject = GameObject("Dragon");
+
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;

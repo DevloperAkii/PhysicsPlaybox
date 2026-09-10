@@ -16,7 +16,7 @@ m_SkyboxPipeline
 	RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LEQUAL),
 	RenderPipeline::BlendData(true, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
 	RenderPipeline::CullFaceData(false),
-	(uint32_t)RenderPipeline::BitField::COLOR_BUFFER_BIT | (uint32_t)RenderPipeline::BitField::DEPTH_BUFFER_BIT,
+	0,
 	RenderPipeline::PolygonType::TRIANGLES
 )
 {
@@ -24,14 +24,6 @@ m_SkyboxPipeline
 	m_Settings.isSleepingEnabled = true;
 	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
 	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
-
-	rp3d::DebugRenderer& debugRenderer = m_PhysicsWorld->getDebugRenderer();
-
-	// 2. Enable the renderer
-	debugRenderer.setIsDebugItemDisplayed(rp3d::DebugRenderer::DebugItem::COLLIDER_AABB, true);
-	debugRenderer.setIsDebugItemDisplayed(rp3d::DebugRenderer::DebugItem::COLLIDER_BROADPHASE_AABB, true);
-	// Choose to display the actual collision shapes (spheres, boxes, capsules, etc.)
-	debugRenderer.setIsDebugItemDisplayed(rp3d::DebugRenderer::DebugItem::COLLISION_SHAPE, true);
 
 	//Shader
 	m_TextureShader.Load(RESOURCE_PATH"shaders/TextureShader.glsl");
@@ -63,17 +55,22 @@ m_SkyboxPipeline
 	m_Light.Setup();
 	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
+	//Dragon
+	m_Dragon.Load(RESOURCE_PATH"models/StanfordDragon.obj");
+	m_Dragon.Setup();
+	m_Dragon.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
 
 	m_PlaneGameObject.AddComponet<MeshRenderer>(m_Renderer, m_Plane, m_ColorShader);
 	m_PlaneGameObject.AddComponet<BoxCollider>(&m_PhysicsCommon);
 	m_PlaneGameObject.AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
-	m_PlaneGameObject.transform.Scale = glm::vec3(20.0f, 0.1f, 20.0f);
+	m_PlaneGameObject.transform.Scale = glm::vec3(50.0f, 0.1f, 50.0f);
 	m_PlaneGameObject.Init();
 
 	m_BoxGameObject.AddComponet<MeshRenderer>(m_Renderer, m_Box, m_TextureShader);
-	m_BoxGameObject.AddComponet<BoxCollider>(&m_PhysicsCommon);
+	m_BoxGameObject.AddComponet<ConvexCollider>(&m_PhysicsCommon, m_Box);
 	m_BoxGameObject.AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
 	m_BoxGameObject.transform.Position = glm::vec3(0.5f, 6.0f, 0.0f);
 	m_BoxGameObject.Init();
@@ -88,6 +85,13 @@ m_SkyboxPipeline
 	m_LightGameObject.transform.Position = glm::vec3(0.0f, 4.0f, 0.0f);
 	m_LightGameObject.transform.Rotation = glm::rotate(m_LightGameObject.transform.Rotation, glm::radians(-45.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 	m_LightGameObject.Init();
+
+	m_DragonGameObject.AddComponet<MeshRenderer>(m_Renderer, m_Dragon, m_ColorShader);
+	m_DragonGameObject.AddComponet<ConvexCollider>(&m_PhysicsCommon, m_Dragon);
+	m_DragonGameObject.AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
+	m_DragonGameObject.transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
+	m_DragonGameObject.transform.Scale = glm::vec3(0.02f);
+	m_DragonGameObject.Init();
 }
 
 GameScene::~GameScene()
@@ -135,6 +139,7 @@ void GameScene::PhysicsUpdate(float timeStep)
 	m_BoxGameObject.PhysicsUpdate();
 	m_BallGameObject.PhysicsUpdate();
 	m_LightGameObject.PhysicsUpdate();
+	m_DragonGameObject.PhysicsUpdate();
 }
 
 void GameScene::Render(Renderer& renderer)
@@ -154,8 +159,13 @@ void GameScene::Render(Renderer& renderer)
 	m_BoxGameObject.Update();
 	m_BallGameObject.Update();
 	m_LightGameObject.Update();
+	m_DragonGameObject.Update();
+
+	renderer.EndFrame();
 
 	renderer.SetPipeline(m_SkyboxPipeline);
+	renderer.NewFrame(m_Camera);
+
 	renderer.Sumbit(m_SkyboxCube, m_SkyboxShader);
 
 	renderer.EndFrame();

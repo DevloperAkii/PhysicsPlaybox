@@ -77,6 +77,7 @@ public:
 	std::vector<UniformData>& GetUniforms();
 
 	MeshMaterial& GetMaterial(uint32_t index);
+	std::vector<Vertex> GetVertices() const;
 public:
 	std::vector<Mesh> Meshes;
 private:

@@ -1,6 +1,6 @@
 #include "Rigidbody.h"
 
-#include <iostream>
+#include <print>
 
 Rigidbody::Rigidbody(reactphysics3d::PhysicsWorld* physicsWorld, reactphysics3d::BodyType bodyType) 
 	: m_PhysicsWorld(physicsWorld), m_BodyType(bodyType)
@@ -31,13 +31,14 @@ void Rigidbody::Init()
 	reactphysics3d::Transform transform(pos, rot);
 	m_Rigidbody = m_PhysicsWorld->createRigidBody(transform);
 
-
 	m_Rigidbody->setType(m_BodyType);
+
+	m_Rigidbody->setIsDebugEnabled(true);
 
 	for (auto& component : parent->GetComponents())
 	{
 		Collider* collider = dynamic_cast<Collider*>(component.get());
-		if (collider)
+		if (collider && collider->Shape)
 		{
 			reactphysics3d::Vector3 pos =
 			{
@@ -66,6 +67,11 @@ void Rigidbody::Update()
 
 void Rigidbody::PhysicsUpdate()
 {
+	if (!m_Rigidbody) 
+	{
+		return;
+	}
+
 	const reactphysics3d::Transform& rigidbodyTransform = m_Rigidbody->getTransform();
 	Transform& transform = parent->transform;
 
