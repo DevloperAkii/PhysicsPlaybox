@@ -121,3 +121,8 @@ void Rigidbody::SetRotation(glm::quat newRotation)
 	};
 	m_Rigidbody->setTransform(reactphysics3d::Transform(pos, rot));
 }
+
+void Rigidbody::SetGravity(bool gravity)
+{
+	m_Rigidbody->enableGravity(gravity);
+}

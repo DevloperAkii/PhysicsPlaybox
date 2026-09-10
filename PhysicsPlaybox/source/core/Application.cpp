@@ -1,19 +1,5 @@
 #include "Application.h"
 
-#include <print>
-#include <string>
-#include <vector>
-#include <fstream>
-
-#include <GLFW/glfw3.h>
-#include <glad/glad.h>
-
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-
-#include <imgui/imgui.h>
-#include <ImGuizmo.h>
 
 Application::Application() : 
 	m_Window({ 1280, 720, "Physics Playbox" }),
@@ -46,6 +32,7 @@ Application::Application() :
 		});
 
 	ImGuiLayer::Init();
+	m_PhysicsThread = std::async(std::launch::async, &Application::PhysicsUpdate, this);
 }
 
 Application::~Application()
@@ -63,14 +50,6 @@ void Application::Run()
 		m_LastFrameTime = currentTime;			
 		m_Accumulator += m_DeltaTime;
 		//------------------------------------------------
-		
-		//----------------------Physics Update-----------------------
-		while (m_Accumulator >= m_Timestep)
-		{
-			m_GameScene.PhysicsUpdate(m_Timestep);
-			m_Accumulator -= m_Timestep;
-		}
-		//-----------------------------------------------------------
 
 		m_GameScene.Update(m_DeltaTime);
 		m_GameScene.Render(m_Renderer);
@@ -85,5 +64,33 @@ void Application::Run()
 		m_Input.Update();
 		m_Window.Update();
 		//------------------------------------------
+	}
+	if (m_PhysicsThread.valid())
+	{
+		m_PhysicsThread.get();
+	}
+}
+
+void Application::PhysicsUpdate()
+{
+	// Keep this thread alive as long as the application loop is running
+	while (m_Running)
+	{
+		// Load the atomic value safely so it doesn't change mid-comparison
+		float currentAccumulator = m_Accumulator.load();
+
+		if (currentAccumulator >= m_Timestep)
+		{
+			m_GameScene.PhysicsUpdate(m_Timestep);
+
+			// Atomically subtract the step
+			m_Accumulator -= m_Timestep;
+		}
+		else
+		{
+			// Crucial: Sleep for 1ms if there is no work to do.
+			// Without this, this thread will eat 100% of a CPU core doing empty loops.
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
 	}
 }

@@ -11,6 +11,7 @@
 #include "game/components/collider/SphereCollider.h"
 #include "game/components/collider/ConvexCollider.h"
 #include "game/components/collider/ConcaveCollider.h"
+#include "game/Scene.h"
 
 struct CameraUniformBlock
 {
@@ -35,7 +36,7 @@ public:
 	void PhysicsUpdate(float timeStep);
 	void Render(Renderer& renderer);
 	void ImGuiRender();
-	//void DrawHierarchy(const Gameobject& gameobject);
+	void DrawHierarchy(const GameObject& gameobject, int index);
 private:
 	reactphysics3d::PhysicsCommon m_PhysicsCommon;
 	reactphysics3d::PhysicsWorld* m_PhysicsWorld;
@@ -60,15 +61,10 @@ private:
 	Model m_Box;
 	Model m_Light;
 	Model m_Ball;
-	Model m_Dragon;
 	Model m_SkyboxCube;
 
-	GameObject m_PlaneGameObject = GameObject("Plane");
-	GameObject m_BoxGameObject = GameObject("Box");
-	GameObject m_BallGameObject = GameObject("Ball");
-	GameObject m_LightGameObject = GameObject("Light");
-	GameObject m_DragonGameObject = GameObject("Dragon");
-
+	Scene m_DefualtScene;
+	Scene m_Scene_2;
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;

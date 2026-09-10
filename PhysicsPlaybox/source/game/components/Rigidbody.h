@@ -20,6 +20,7 @@ public:
 
 	void SetPosition(glm::vec3 newPosition);
 	void SetRotation(glm::quat newRotation);
+	void SetGravity(bool gravity);
 private:
 	reactphysics3d::RigidBody* m_Rigidbody = nullptr;
 	reactphysics3d::PhysicsWorld* m_PhysicsWorld = nullptr;
