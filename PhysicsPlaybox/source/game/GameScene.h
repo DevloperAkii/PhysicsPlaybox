@@ -64,7 +64,6 @@ private:
 	Model m_SkyboxCube;
 
 	Scene m_DefualtScene;
-	Scene m_Scene_2;
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;

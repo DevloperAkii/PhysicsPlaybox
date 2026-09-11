@@ -88,36 +88,6 @@ m_SkyboxPipeline
 	lightGameObject->transform.Rotation = glm::rotate(lightGameObject->transform.Rotation, glm::radians(-45.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 
 	m_DefualtScene.Init();
-
-	//Second Scene
-	std::shared_ptr<GameObject> planeGameObject_2 = m_Scene_2.CreateGameObject("Plane");
-
-	planeGameObject_2->AddComponet<MeshRenderer>(m_Renderer, m_Plane, m_ColorShader);
-	planeGameObject_2->AddComponet<BoxCollider>(&m_PhysicsCommon);
-	planeGameObject_2->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::KINEMATIC);
-	planeGameObject_2->transform.Scale = glm::vec3(30.0f, 0.1f, 30.0f);
-
-	std::shared_ptr<GameObject> boxGameObject_2 = m_Scene_2.CreateGameObject("Box");
-
-	boxGameObject_2->AddComponet<MeshRenderer>(m_Renderer, m_Box, m_TextureShader);
-	boxGameObject_2->AddComponet<BoxCollider>(&m_PhysicsCommon);
-	boxGameObject_2->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
-	boxGameObject_2->transform.Position = glm::vec3(0.0f, 6.0f, 0.0f);
-
-	std::shared_ptr<GameObject> ballGameObject_2 = m_Scene_2.CreateGameObject("Ball");
-
-	ballGameObject_2->AddComponet<MeshRenderer>(m_Renderer, m_Ball, m_ColorShader);
-	ballGameObject_2->AddComponet<SphereCollider>(&m_PhysicsCommon);
-	ballGameObject_2->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
-	ballGameObject_2->transform.Position = glm::vec3(0.0f, 10.0f, 0.0f);
-
-	std::shared_ptr<GameObject> lightGameObject_2 = m_Scene_2.CreateGameObject("Light");
-
-	lightGameObject_2->AddComponet<MeshRenderer>(m_Renderer, m_Light, m_ColorShader);
-	lightGameObject_2->transform.Position = glm::vec3(0.0f, 4.0f, 0.0f);
-	lightGameObject_2->transform.Rotation = glm::rotate(lightGameObject_2->transform.Rotation, glm::radians(-45.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-
-	m_Scene_2.Init();
 }
 
 GameScene::~GameScene()
@@ -162,10 +132,7 @@ void GameScene::PhysicsUpdate(float timeStep)
 {
 	m_PhysicsWorld->update(timeStep);
 
-	if (Input::IsKeyHold(Keycode::KEY_2))
-		m_Scene_2.PhysicsUpdate();
-	else
-		m_DefualtScene.PhysicsUpdate();
+	m_DefualtScene.PhysicsUpdate();
 }
 
 void GameScene::Render(Renderer& renderer)
@@ -181,10 +148,7 @@ void GameScene::Render(Renderer& renderer)
 
 	renderer.NewFrame(m_Camera);
 
-	if (Input::IsKeyHold(Keycode::KEY_2))
-		m_Scene_2.Update();
-	else
-		m_DefualtScene.Update();
+	m_DefualtScene.Update();
 
 	renderer.EndFrame();
 
@@ -198,8 +162,7 @@ void GameScene::Render(Renderer& renderer)
 
 void GameScene::ImGuiRender()
 {
-	Scene& scene = Input::IsKeyHold(Keycode::KEY_2) ? m_Scene_2 : m_DefualtScene;
-	std::vector<std::shared_ptr<GameObject>>& gameobjects = scene.GetAllGameObjects();
+	std::vector<std::shared_ptr<GameObject>>& gameobjects = m_DefualtScene.GetAllGameObjects();
 	//------------Render ImGuizmo------------
 	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), *gameobjects[m_SelectedGameobject]);
 	//---------------------------------------
@@ -214,7 +177,7 @@ void GameScene::ImGuiRender()
 	{
 		if (ImGui::Button("Create a Box")) 
 		{
-			std::shared_ptr<GameObject> boxGameObject = scene.CreateGameObject("Box");
+			std::shared_ptr<GameObject> boxGameObject = m_DefualtScene.CreateGameObject("Box");
 
 			boxGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Box, m_TextureShader);
 			boxGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
@@ -225,7 +188,7 @@ void GameScene::ImGuiRender()
 		}
 		if (ImGui::Button("Create a Ball")) 
 		{
-			std::shared_ptr<GameObject> sphereGameObject = scene.CreateGameObject("Ball");
+			std::shared_ptr<GameObject> sphereGameObject = m_DefualtScene.CreateGameObject("Ball");
 
 			sphereGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Ball, m_ColorShader);
 			sphereGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
