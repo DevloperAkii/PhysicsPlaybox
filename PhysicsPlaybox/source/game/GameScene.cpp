@@ -26,34 +26,29 @@ m_SkyboxPipeline
 	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
 
 	//Shader
-	m_TextureShader.Load(RESOURCE_PATH"shaders/TextureShader.glsl");
-	m_ColorShader.Load(RESOURCE_PATH"shaders/ColorShader.glsl");
-	m_SkyboxShader.Load(RESOURCE_PATH"shaders/SkyboxShader.glsl");
+	m_TextureShader = ResourceManager::LoadShader(RESOURCE_PATH"shaders/TextureShader.glsl");
+	m_ColorShader = ResourceManager::LoadShader(RESOURCE_PATH"shaders/ColorShader.glsl");
+	m_SkyboxShader = ResourceManager::LoadShader(RESOURCE_PATH"shaders/SkyboxShader.glsl");
 
 	//Plane
-	m_Plane.Load(RESOURCE_PATH"models/Plane.obj");
-	m_Plane.Setup();
-	m_Plane.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+	m_Plane = ResourceManager::LoadModel(RESOURCE_PATH"models/Plane.obj");
 
 	//Box
-	m_Box.Load(RESOURCE_PATH"models/Box/Box.obj");
-	m_Box.Setup();
+	m_Box = ResourceManager::LoadModel(RESOURCE_PATH"models/Box/Box.obj");
 
 	//Ball
-	m_Ball.Load(RESOURCE_PATH"models/Ball.obj");
-	m_Ball.Setup();
-	m_Ball.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+	m_Ball = ResourceManager::LoadModel(RESOURCE_PATH"models/Ball.obj");
+	m_Ball->UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	//Skybox Cube
-	m_SkyboxCube = m_Box;
-	m_SkyboxCube.UploadUniform({ UniformType::Vec3, "u_AboveHorizonColor", glm::vec3(0.10f, 0.25f, 0.65f) });
-	m_SkyboxCube.UploadUniform({ UniformType::Vec3, "u_HorizonColor", glm::vec3(0.65f, 0.78f, 0.95f) });
-	m_SkyboxCube.UploadUniform({ UniformType::Vec3, "u_BelowHorizonColor", glm::vec3(0.15f, 0.16f, 0.18f) });
+	m_SkyboxCube = ResourceManager::LoadModel(RESOURCE_PATH"models/Box/Box.obj");
+	m_SkyboxCube->UploadUniform({ UniformType::Vec3, "u_AboveHorizonColor", glm::vec3(0.10f, 0.25f, 0.65f) });
+	m_SkyboxCube->UploadUniform({ UniformType::Vec3, "u_HorizonColor", glm::vec3(0.65f, 0.78f, 0.95f) });
+	m_SkyboxCube->UploadUniform({ UniformType::Vec3, "u_BelowHorizonColor", glm::vec3(0.15f, 0.16f, 0.18f) });
 
 	//Light
-	m_Light.Load(RESOURCE_PATH"models/Sunlight.obj");
-	m_Light.Setup();
-	m_Light.UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
+	m_Light = ResourceManager::LoadModel(RESOURCE_PATH"models/Sunlight.obj");
+	m_Light->UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(1.0f) });
 
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
@@ -62,28 +57,28 @@ m_SkyboxPipeline
 	//Defualt Scene
 	std::shared_ptr<GameObject> planeGameObject = m_DefualtScene.CreateGameObject("Plane");
 
-	planeGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Plane, m_ColorShader);
+	planeGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Plane, ResourceManager::LoadShader(RESOURCE_PATH"shaders/ColorShader.glsl"));
 	planeGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
 	planeGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::KINEMATIC);
 	planeGameObject->transform.Scale = glm::vec3(30.0f, 0.1f, 30.0f);
 
 	std::shared_ptr<GameObject> boxGameObject = m_DefualtScene.CreateGameObject("Box");
 
-	boxGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Box, m_TextureShader);
+	boxGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Box, ResourceManager::LoadShader(RESOURCE_PATH"shaders/TextureShader.glsl"));
 	boxGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
 	boxGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
 	boxGameObject->transform.Position = glm::vec3(0.0f, 6.0f, 0.0f);
 
 	std::shared_ptr<GameObject> ballGameObject = m_DefualtScene.CreateGameObject("Ball");
 
-	ballGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Ball, m_ColorShader);
+	ballGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Ball, ResourceManager::LoadShader(RESOURCE_PATH"shaders/ColorShader.glsl"));
 	ballGameObject->AddComponet<SphereCollider>(&m_PhysicsCommon);
 	ballGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
 	ballGameObject->transform.Position = glm::vec3(0.0f, 10.0f, 0.0f);
 
 	std::shared_ptr<GameObject> lightGameObject = m_DefualtScene.CreateGameObject("Light");
 
-	lightGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Light, m_ColorShader);
+	lightGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Light, ResourceManager::LoadShader(RESOURCE_PATH"shaders/ColorShader.glsl"));
 	lightGameObject->transform.Position = glm::vec3(0.0f, 4.0f, 0.0f);
 	lightGameObject->transform.Rotation = glm::rotate(lightGameObject->transform.Rotation, glm::radians(-45.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 
@@ -155,7 +150,7 @@ void GameScene::Render(Renderer& renderer)
 	renderer.SetPipeline(m_SkyboxPipeline);
 	renderer.NewFrame(m_Camera);
 
-	renderer.Sumbit(m_SkyboxCube, m_SkyboxShader);
+	renderer.Sumbit(*m_SkyboxCube, *m_SkyboxShader);
 
 	renderer.EndFrame();
 }
@@ -179,7 +174,8 @@ void GameScene::ImGuiRender()
 		{
 			std::shared_ptr<GameObject> boxGameObject = m_DefualtScene.CreateGameObject("Box");
 
-			boxGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Box, m_TextureShader);
+			boxGameObject->AddComponet<MeshRenderer>(m_Renderer, ResourceManager::LoadModel(RESOURCE_PATH"models/Box/Box.obj"),
+				ResourceManager::LoadShader(RESOURCE_PATH"shaders/TextureShader.glsl"));
 			boxGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
 			boxGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
 			boxGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
@@ -190,7 +186,8 @@ void GameScene::ImGuiRender()
 		{
 			std::shared_ptr<GameObject> sphereGameObject = m_DefualtScene.CreateGameObject("Ball");
 
-			sphereGameObject->AddComponet<MeshRenderer>(m_Renderer, m_Ball, m_ColorShader);
+			sphereGameObject->AddComponet<MeshRenderer>(m_Renderer, ResourceManager::LoadModel(RESOURCE_PATH"models/Ball.obj")
+				, ResourceManager::LoadShader(RESOURCE_PATH"shaders/ColorShader.glsl"));
 			sphereGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
 			sphereGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
 			sphereGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);

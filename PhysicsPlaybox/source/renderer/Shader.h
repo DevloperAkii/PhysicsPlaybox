@@ -48,7 +48,9 @@ private:
 	uint32_t GetUnifromLocation(const std::string& name);
 private:
 	friend class Renderer;
-	friend class Material;
+	friend class ResourceManager;
+
+	std::string m_Path;
 
 	uint32_t m_ShaderHandel = 0;
 	uint32_t samplerCount = 0;

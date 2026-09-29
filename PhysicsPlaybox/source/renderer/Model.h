@@ -88,6 +88,8 @@ private:
 	std::filesystem::path Find_file_in_directory(const std::filesystem::path& dir_path, const std::string& target_name);
 	uint32_t TextureFromFile(std::string const& path);
 private:
+	friend class ResourceManager;
+
 	std::vector<MeshMaterial> m_Materials;
 	std::vector<UniformData> m_UnifromData;
 	std::vector<Mesh> m_RealMeshs;
@@ -95,4 +97,6 @@ private:
 	bool m_FlipTextures = false;
 
 	std::string m_Directory;
+
+	std::string m_Path;
 };

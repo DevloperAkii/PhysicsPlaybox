@@ -1,6 +1,7 @@
 #include "Scene.h"
 
-Scene::Scene() 
+Scene::Scene(Renderer& renderer, rp3d::PhysicsWorld* physicsWorld, rp3d::PhysicsCommon* physicsCommon) : 
+	m_Renderer(renderer), m_PhysicsWorld(m_PhysicsWorld), m_PhysicsCommon(physicsCommon)
 {
 
 }

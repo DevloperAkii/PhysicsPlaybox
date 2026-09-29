@@ -2,7 +2,9 @@
 #include "renderer/Renderer.h"
 #include "renderer/Framebuffer.h"
 #include "renderer/Model.h"
+
 #include "core/ViewportCamera.h"
+#include "core/ResourceManager.h"
 
 #include "game/GameObject.h"
 #include "game/components/MeshRenderer.h"
@@ -11,6 +13,8 @@
 #include "game/components/collider/SphereCollider.h"
 #include "game/components/collider/ConvexCollider.h"
 #include "game/components/collider/ConcaveCollider.h"
+
+
 #include "game/Scene.h"
 
 struct CameraUniformBlock
@@ -53,17 +57,17 @@ private:
 
 	ViewportCamera m_Camera = ViewportCamera(m_DefaultFramebuffer);
 
-	Shader m_TextureShader;
-	Shader m_ColorShader;
-	Shader m_SkyboxShader;
+	std::shared_ptr<Shader> m_TextureShader;
+	std::shared_ptr<Shader> m_ColorShader;
+	std::shared_ptr<Shader> m_SkyboxShader;
 
-	Model m_Plane;
-	Model m_Box;
-	Model m_Light;
-	Model m_Ball;
-	Model m_SkyboxCube;
+	std::shared_ptr<Model> m_Plane;
+	std::shared_ptr<Model> m_Box;
+	std::shared_ptr<Model> m_Light;
+	std::shared_ptr<Model> m_Ball;
+	std::shared_ptr<Model> m_SkyboxCube;
 
-	Scene m_DefualtScene;
+	Scene m_DefualtScene = Scene(m_Renderer, m_PhysicsWorld, &m_PhysicsCommon);
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;

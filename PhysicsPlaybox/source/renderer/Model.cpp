@@ -7,6 +7,7 @@
 
 void Model::Load(std::string const& path, bool flipTextures)
 {
+	m_Path = path;
 	m_FlipTextures = flipTextures;
 	std::println("[RESOURCE] : Loading Model At Path {}", path);
 	Assimp::Importer importer;
