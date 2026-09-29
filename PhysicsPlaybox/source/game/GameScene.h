@@ -43,12 +43,11 @@ public:
 	void DrawHierarchy(const GameObject& gameobject, int index);
 private:
 	reactphysics3d::PhysicsCommon m_PhysicsCommon;
-	reactphysics3d::PhysicsWorld* m_PhysicsWorld;
+	reactphysics3d::PhysicsWorld* m_PhysicsWorld = nullptr;
 	reactphysics3d::PhysicsWorld::WorldSettings m_Settings;
 	Renderer& m_Renderer;
 
 	int m_SelectedGameobject = 0;
-	bool m_Play = false;
 
 	RenderPipeline m_TrianglePipeline;
 	RenderPipeline m_SkyboxPipeline;
@@ -61,16 +60,14 @@ private:
 	std::shared_ptr<Shader> m_ColorShader;
 	std::shared_ptr<Shader> m_SkyboxShader;
 
-	std::shared_ptr<Model> m_Plane;
-	std::shared_ptr<Model> m_Box;
-	std::shared_ptr<Model> m_Light;
-	std::shared_ptr<Model> m_Ball;
 	std::shared_ptr<Model> m_SkyboxCube;
 
-	Scene m_DefualtScene = Scene(m_Renderer, m_PhysicsWorld, &m_PhysicsCommon);
+	Scene m_DefualtScene;
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;
+
+	bool m_BeginPhysics = false;
 
 	CameraUniformBlock m_CameraUniformBlock = CameraUniformBlock();
 	DirectionalLight m_LightBlock = DirectionalLight();

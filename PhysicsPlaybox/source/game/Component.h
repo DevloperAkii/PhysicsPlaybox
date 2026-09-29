@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <memory>
+#include <nlohmann/json.hpp>
 
 #include "GameObject.h"
 
@@ -15,6 +16,8 @@ public:
 	};
 	virtual void Init() = 0;
 	virtual void Update() = 0;
+	virtual void Save(nlohmann::json& data) = 0;
+
 	virtual void PhysicsUpdate() {};
 	virtual void OnComponentAdd(Component& component) {};
 public:

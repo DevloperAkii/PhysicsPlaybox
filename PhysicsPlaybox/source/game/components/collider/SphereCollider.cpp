@@ -21,3 +21,28 @@ void SphereCollider::Update()
 {
 
 }
+
+void SphereCollider::Save(nlohmann::json& data)
+{
+	data["type"] = "Sphere Collider";
+
+	data["data"]["bounds"]["position"] =
+	{
+		Bound.Position.x,
+		Bound.Position.y,
+		Bound.Position.z
+	};
+	data["data"]["bounds"]["rotation"] =
+	{
+		Bound.Rotation.x,
+		Bound.Rotation.y,
+		Bound.Rotation.z,
+		Bound.Rotation.w
+	};
+	data["data"]["bounds"]["scale"] =
+	{
+		Bound.Scale.x,
+		Bound.Scale.y,
+		Bound.Scale.z
+	};
+}

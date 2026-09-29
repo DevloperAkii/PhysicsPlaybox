@@ -2,10 +2,12 @@
 #include <vector>
 #include <memory>
 #include <string>
+#include <nlohmann/json.hpp>
 
 #include "Transform.h"
 
 class Component;
+class Scene;
 
 class GameObject 
 {
@@ -35,10 +37,15 @@ public:
 	void Init();
 	void Update();
 	void PhysicsUpdate();
+	void Save(nlohmann::ordered_json& data);
 	std::vector<std::shared_ptr<Component>>& GetComponents();
+	Scene* GetAttachedScene();
 public:
+	friend class Scene;
+
 	std::string name;
 	Transform transform;
 private:
 	std::vector<std::shared_ptr<Component>> m_Components;
+	Scene* m_AttachedScene;
 };

@@ -6,11 +6,12 @@
 class MeshRenderer : public Component 
 {
 public:
-	MeshRenderer(Renderer& renderer, std::shared_ptr<Model> model, std::shared_ptr<Shader> shader);
+	MeshRenderer(Renderer& renderer, std::string modelPath, std::string shaderPath);
 	~MeshRenderer();
 
 	virtual void Init() override;
 	virtual void Update() override;
+	virtual void Save(nlohmann::json& data) override;
 private:
 	Renderer& m_Renderer;
 	std::shared_ptr<Model> m_Model;

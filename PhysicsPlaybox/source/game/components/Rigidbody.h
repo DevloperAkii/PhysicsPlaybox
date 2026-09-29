@@ -17,6 +17,7 @@ public:
 	virtual void Init() override;
 	virtual void Update() override;
 	virtual void PhysicsUpdate() override;
+	virtual void Save(nlohmann::json& data) override;
 
 	void SetPosition(glm::vec3 newPosition);
 	void SetRotation(glm::quat newRotation);

@@ -2,16 +2,22 @@
 #include <vector>
 #include <string>
 #include <memory>
+#include <iostream>
 
 #include <reactphysics3d/reactphysics3d.h>
 
 #include "game/GameObject.h"
 #include "renderer/renderer.h"
 
+#include "game/components/Rigidbody.h"
+#include "game/components/MeshRenderer.h"
+#include "game/components/collider/SphereCollider.h"
+#include "game/components/collider/BoxCollider.h"
+
 class Scene 
 {
 public:
-	Scene(Renderer& renderer, rp3d::PhysicsWorld* physicsWorld, rp3d::PhysicsCommon* physicsCommon);
+	Scene();
 	~Scene();
 
 	std::shared_ptr<GameObject> CreateGameObject(std::string const& name);
@@ -20,12 +26,17 @@ public:
 	void Init();
 	void Update();
 	void PhysicsUpdate();
+	void Save(std::string path);
+	void Load(std::string path);
 	inline std::vector<std::shared_ptr<GameObject>>& GetAllGameObjects() {return m_GameObjects;}
+public:
+	Renderer* renderer;
+
+	rp3d::PhysicsWorld* physicsWorld;
+	rp3d::PhysicsCommon* physicsCommon;
 private:
 	std::vector<std::shared_ptr<GameObject>> m_GameObjects;
 
-	Renderer& m_Renderer;
 
-	rp3d::PhysicsWorld* m_PhysicsWorld;
-	rp3d::PhysicsCommon* m_PhysicsCommon;
+	std::string m_Path;
 };

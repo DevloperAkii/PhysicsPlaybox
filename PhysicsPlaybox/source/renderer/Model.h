@@ -89,6 +89,7 @@ private:
 	uint32_t TextureFromFile(std::string const& path);
 private:
 	friend class ResourceManager;
+	friend class MeshRenderer;
 
 	std::vector<MeshMaterial> m_Materials;
 	std::vector<UniformData> m_UnifromData;

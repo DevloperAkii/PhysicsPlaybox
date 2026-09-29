@@ -126,3 +126,23 @@ void Rigidbody::SetGravity(bool gravity)
 {
 	m_Rigidbody->enableGravity(gravity);
 }
+
+void Rigidbody::Save(nlohmann::json& data)
+{
+	data["type"] = "Rigidbody";
+
+	switch (m_BodyType)
+	{
+	case rp3d::BodyType::STATIC:
+		data["data"]["body_type"] = "Static";
+		break;
+	case rp3d::BodyType::KINEMATIC:
+		data["data"]["body_type"] = "Kinematic";
+		break;
+	case rp3d::BodyType::DYNAMIC:
+		data["data"]["body_type"] = "Dynamic";
+		break;
+	}
+
+}
+
