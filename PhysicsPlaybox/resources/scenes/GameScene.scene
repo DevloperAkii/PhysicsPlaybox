@@ -209,15 +209,15 @@
             "name": "PlayerCamera",
             "transform": {
                 "position": [
-                    -7.843587875366211,
-                    11.00181770324707,
-                    -0.4522247314453125
+                    -6.290339946746826,
+                    10.321632385253906,
+                    5.526320934295654
                 ],
                 "rotation": [
-                    -0.16781079769134521,
-                    -0.7051095962524414,
-                    -0.1777646243572235,
-                    0.6656273603439331
+                    -0.18552817404270172,
+                    -0.40366479754447937,
+                    -0.08396294713020325,
+                    0.8919553160667419
                 ],
                 "scale": [
                     1.0,
@@ -706,7 +706,7 @@
                 "position": [
                     -40.0,
                     1.5,
-                    0.0
+                    0.1304692178964615
                 ],
                 "rotation": [
                     0.0,
@@ -760,6 +760,30 @@
                         ]
                     },
                     "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "scale": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ]
+                        },
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj"
+                    },
+                    "name": "Concave Collider"
                 },
                 {
                     "data": {
@@ -832,6 +856,30 @@
                 },
                 {
                     "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "scale": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ]
+                        },
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj"
+                    },
+                    "name": "Concave Collider"
+                },
+                {
+                    "data": {
                         "body_type": "Static"
                     },
                     "type": "Rigidbody"
@@ -898,6 +946,30 @@
                         ]
                     },
                     "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "scale": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ]
+                        },
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj"
+                    },
+                    "name": "Concave Collider"
                 },
                 {
                     "data": {

@@ -85,6 +85,24 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 		}
 	}
 
+	if (auto convex = copyGameObject.GetComponent<ConvexCollider>())
+	{
+		duplicate->AddComponent<ConvexCollider>(physicsCommon, convex->GetModel());
+		if (auto dupConvex = duplicate->GetComponent<ConvexCollider>())
+		{
+			dupConvex->Bound = convex->Bound;
+		}
+	}
+
+	if (auto concave = copyGameObject.GetComponent<ConcaveCollider>())
+	{
+		duplicate->AddComponent<ConcaveCollider>(physicsCommon, concave->GetModel());
+		if (auto dupConcave = duplicate->GetComponent<ConcaveCollider>())
+		{
+			dupConcave->Bound = concave->Bound;
+		}
+	}
+
 	// Rigidbody
 	if (auto rb = copyGameObject.GetComponent<Rigidbody>())
 	{
