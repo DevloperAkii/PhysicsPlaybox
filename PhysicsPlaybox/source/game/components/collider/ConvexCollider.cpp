@@ -68,3 +68,8 @@ void ConvexCollider::Save(nlohmann::json& data)
 {
     data["name"] = "Convex Collider";
 }
+
+void ConvexCollider::ReCalculateBounds()
+{
+    //TODO
+}

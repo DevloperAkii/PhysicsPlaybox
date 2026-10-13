@@ -25,9 +25,9 @@ m_SkyboxPipeline
 	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
 	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
 
-	m_DefualtScene.renderer		 = &m_Renderer;
-	m_DefualtScene.physicsWorld  = m_PhysicsWorld;
-	m_DefualtScene.physicsCommon = &m_PhysicsCommon;
+	m_GameScene.renderer		 = &m_Renderer;
+	m_GameScene.physicsWorld  = m_PhysicsWorld;
+	m_GameScene.physicsCommon = &m_PhysicsCommon;
 
 	//Shader
 	m_SkyboxShader = ResourceManager::LoadShader(RESOURCE_PATH"shaders/SkyboxShader.glsl");
@@ -41,8 +41,9 @@ m_SkyboxPipeline
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
 
-	m_DefualtScene.Load(RESOURCE_PATH"scenes/TestScene.scene");
-	m_DefualtScene.Init();
+	m_GameScene.Load(RESOURCE_PATH"scenes/GameScene.scene");
+
+	m_GameScene.Init();
 }
 
 GameScene::~GameScene()
@@ -52,19 +53,38 @@ GameScene::~GameScene()
 
 void GameScene::Update(float deltaTime)
 {
-	m_Camera.Update(deltaTime);
-	m_CameraUniformBlock.ViewMatrix = m_Camera.GetViewMatrix();
-	m_CameraUniformBlock.ProjectionMatrix = m_Camera.GetProjectionMatrix();
+	m_GameScene.Update();
 
-	std::shared_ptr<GameObject> lightGameObject = m_DefualtScene.GetGameObjectByName("Light");
-	m_LightBlock.Direction = lightGameObject->transform.Rotation * glm::vec3(0.0f, 0.0f, 1.0f);
+	if (!m_Play) m_ViewportCamera.Update(deltaTime);
 
-	if(Input::IsKeyPressedCurrentFrame(Keycode::KEY_P)) m_BeginPhysics = !m_BeginPhysics ? true : false;
+	m_CameraUniformBlock.ViewMatrix = m_ViewportCamera.GetViewMatrix();
+	m_CameraUniformBlock.ProjectionMatrix = m_ViewportCamera.GetProjectionMatrix();
 
-	if (Input::IsKeyHold(Keycode::KEY_LEFT_CONTROL) && Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) m_DefualtScene.Save(RESOURCE_PATH"scenes/TestScene.scene");
+	std::shared_ptr<GameObject> lightGameObject = m_GameScene.GetGameObjectByName("Light");
+	if(lightGameObject) m_LightBlock.Direction = lightGameObject->transform.GetForwardVector();
+
+	if (m_Play) 
+	{
+		Input::CaptureCursor(Input::IsKeyHold(Keycode::KEY_ESCAPE) ? false : true);
+		auto cameraGameObject = m_GameScene.GetGameObjectByName("PlayerCamera");
+		auto playerCamera = cameraGameObject->GetComponent<PlayerCamera>();
+		m_CameraUniformBlock.ViewMatrix = playerCamera->GetViewMatrix();
+	}
+
+	if (Input::IsKeyHold(Keycode::KEY_LEFT_CONTROL)) {
+		if(Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) m_GameScene.Save(RESOURCE_PATH"scenes/GameScene.scene");
+		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_D)) 
+		{
+			if(auto gameobject = m_GameScene.GetAllGameObjects()[m_SelectedGameobject]){
+				auto duplicateGameObject = m_GameScene.DuplicateGameObject(*gameobject);
+				duplicateGameObject->Init();
+				m_SelectedGameobject = m_GameScene.GetAllGameObjects().size() - 1;
+			}
+		}
+	}
 
 	//Guizmo Settings
-	if (!m_Camera.IsMoving())
+	if (!m_ViewportCamera.IsMoving())
 	{
 		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_W)) Renderer::m_CurrentOperation = ImGuizmo::TRANSLATE;
 		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_E)) Renderer::m_CurrentOperation = ImGuizmo::ROTATE;
@@ -87,69 +107,96 @@ void GameScene::Update(float deltaTime)
 
 void GameScene::PhysicsUpdate(float timeStep)
 {
-	if(m_BeginPhysics)
+	if(m_Play)
 		m_PhysicsWorld->update(timeStep);
-		m_DefualtScene.PhysicsUpdate();
+		m_GameScene.PhysicsUpdate();
 }
 
 void GameScene::Render(Renderer& renderer)
 {
-	//Global Uniform
+	// 1. Upload global uniforms
 	m_GlobalCameraUniform.UploadData(GlobalUniform::GlobalSubBuffer(0, sizeof(CameraUniformBlock), &m_CameraUniformBlock));
 	m_GlobalLightUniform.UploadData(GlobalUniform::GlobalSubBuffer(1, sizeof(DirectionalLight), &m_LightBlock));
 
 	renderer.UploadGlobalBuffer(m_GlobalCameraUniform);
 	renderer.UploadGlobalBuffer(m_GlobalLightUniform);
 
+	// 2. Main Render Phase (Opaque / Game Scene Objects)
 	renderer.SetPipeline(m_TrianglePipeline);
+	renderer.NewFrame(m_ViewportCamera);
 
-	renderer.NewFrame(m_Camera);
+	m_GameScene.Update();
+	// Make sure m_GameScene.Update() actually queues up work by calling renderer.Submit(...) inside it!
 
-	m_DefualtScene.Update();
+	renderer.EndFrame(); // Processes and renders the opaque object queue
 
-	renderer.EndFrame();
-
+	// 3. Environment & Overlays Phase
 	renderer.SetPipeline(m_SkyboxPipeline);
-	renderer.NewFrame(m_Camera);
+	renderer.NewFrame(m_ViewportCamera); // Binds framebuffer, clears bits specified by pipeline
 
+	// Submit Skybox to the queue
 	renderer.Sumbit(*m_SkyboxCube, *m_SkyboxShader);
 
+	// Flush the queue (renders the skybox)
 	renderer.EndFrame();
 }
 
+
 void GameScene::ImGuiRender()
 {
-	std::vector<std::shared_ptr<GameObject>>& gameobjects = m_DefualtScene.GetAllGameObjects();
+	std::vector<std::shared_ptr<GameObject>>& gameobjects = m_GameScene.GetAllGameObjects();
 	//------------Render ImGuizmo------------
-	Renderer::RenderMovementGizmo(m_Camera.GetViewMatrix(), m_Camera.GetProjectionMatrix(), *gameobjects[m_SelectedGameobject]);
+	if (!m_Play && m_SelectedGameobject >= 0 && m_SelectedGameobject < gameobjects.size())
+		Renderer::RenderMovementGizmo(m_ViewportCamera.GetViewMatrix(), m_ViewportCamera.GetProjectionMatrix(), *gameobjects[m_SelectedGameobject]);
 	//---------------------------------------
 
 	//------------Render ImGui Inspector------------
 	ImGui::Begin("Inspector");
 	auto& io = ImGui::GetIO();
 	ImGui::Text("FPS %.1f", io.Framerate);
+
+	if (ImGui::Button(!m_Play ? "Play" : "Stop")) m_Play = !m_Play ? true : false;
+
 	ImGui::Text("Game Object Count %.0f", (float)gameobjects.size());
 
 	if (ImGui::BeginPopupContextWindow())
-	{
-		if (ImGui::Button("Create a Plane")) 
+	{	
+		if (ImGui::Button("Create a Static Plane")) 
 		{
-			std::shared_ptr<GameObject> planeGameObject = m_DefualtScene.CreateGameObject("Plane");
+			std::shared_ptr<GameObject> planeGameObject = m_GameScene.CreateGameObject("Plane");
 
-			planeGameObject->AddComponet<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Plane.obj", RESOURCE_PATH"shaders/ColorShader.glsl");
-			planeGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
-			planeGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
+			auto meshRenderer = planeGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Plane.obj", RESOURCE_PATH"shaders/ColorShader.glsl");
+			planeGameObject->AddComponent<BoxCollider>(&m_PhysicsCommon);
+			planeGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
 			
+			planeGameObject->transform.Scale = glm::vec3(1.0f, 0.1f, 1.0f);
+
 			planeGameObject->Init();
+
+			auto model = meshRenderer->GetModel();
+			model->UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(0.8f) });
+			
 			m_SelectedGameobject = gameobjects.size() - 1;
 		}
-		if (ImGui::Button("Create a Box")) 
+		if (ImGui::Button("Create a Dynamic Box")) 
 		{
-			std::shared_ptr<GameObject> boxGameObject = m_DefualtScene.CreateGameObject("Box");
+			std::shared_ptr<GameObject> boxGameObject = m_GameScene.CreateGameObject("Box");
 
-			boxGameObject->AddComponet<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Box/Box.obj", RESOURCE_PATH"shaders/TextureShader.glsl");
-			boxGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
-			boxGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
+			boxGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Box/Box.obj", RESOURCE_PATH"shaders/TextureShader.glsl");
+			boxGameObject->AddComponent<BoxCollider>(&m_PhysicsCommon);
+			boxGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
+			boxGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
+
+			boxGameObject->Init();
+			m_SelectedGameobject = gameobjects.size() - 1;
+		}
+		if (ImGui::Button("Create a Static Box")) 
+		{
+			std::shared_ptr<GameObject> boxGameObject = m_GameScene.CreateGameObject("Box");
+
+			boxGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Box/Box.obj", RESOURCE_PATH"shaders/TextureShader.glsl");
+			boxGameObject->AddComponent<BoxCollider>(&m_PhysicsCommon);
+			boxGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
 			boxGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			boxGameObject->Init();
@@ -157,15 +204,24 @@ void GameScene::ImGuiRender()
 		}
 		if (ImGui::Button("Create a Ball")) 
 		{
-			std::shared_ptr<GameObject> sphereGameObject = m_DefualtScene.CreateGameObject("Ball");
+			std::shared_ptr<GameObject> sphereGameObject = m_GameScene.CreateGameObject("Ball");
 
-			sphereGameObject->AddComponet<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Ball.obj", RESOURCE_PATH"shaders/ColorShader.glsl");
-			sphereGameObject->AddComponet<BoxCollider>(&m_PhysicsCommon);
-			sphereGameObject->AddComponet<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
+			auto meshRenderer = sphereGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Ball.obj", RESOURCE_PATH"shaders/ColorShader.glsl");
+			sphereGameObject->AddComponent<SphereCollider>(&m_PhysicsCommon);
+			sphereGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
 			sphereGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			sphereGameObject->Init();
+
+			auto model = meshRenderer->GetModel();
+			model->UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(0.8f) });
+
 			m_SelectedGameobject = gameobjects.size() - 1;
+		}
+		if(ImGui::Button("Remove Selected"))
+		{
+			m_GameScene.DeleteGameObject(m_SelectedGameobject);
+			m_SelectedGameobject = m_SelectedGameobject > 0 ? m_SelectedGameobject - 1 :  0;
 		}
 		ImGui::EndPopup();
 	}
@@ -173,6 +229,37 @@ void GameScene::ImGuiRender()
 	{
 		auto& gameobject = gameobjects[i];
 		DrawHierarchy(*gameobject, i);
+	}
+	ImGui::End();
+
+	ImGui::Begin("Properties");
+	auto gameobject = gameobjects[m_SelectedGameobject];
+	if (gameobject) 
+	{
+		auto rigidbody = gameobject->GetComponent<Rigidbody>();
+		if (ImGui::DragFloat3("Position", &gameobject->transform.Position[0], 0.1f)) 
+		{
+			if (rigidbody) 
+			{
+				rigidbody->SetPosition(gameobject->transform.Position);
+				rigidbody->SetRotation(gameobject->transform.Rotation);
+			}
+		}
+
+		glm::vec3 eulerAngles = glm::degrees(glm::eulerAngles(gameobject->transform.Rotation));
+		if (ImGui::DragFloat3("Euler", &eulerAngles[0], 0.1f)) 
+		{
+			gameobject->transform.Rotation = glm::quat(glm::radians(eulerAngles));
+			if (rigidbody)
+			{
+				rigidbody->SetPosition(gameobject->transform.Position);
+				rigidbody->SetRotation(gameobject->transform.Rotation);
+			}
+		}
+
+		ImGui::DragFloat3("Scale", &gameobject->transform.Scale[0], 0.1f);
+		ImGui::Separator();
+		ImGui::Text("Component Count: %.0f", gameobject->GetComponents().size());
 	}
 	ImGui::End();
 	//----------------------------------------------

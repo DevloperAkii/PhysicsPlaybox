@@ -17,6 +17,8 @@ class Collider : public Component
 public:
 	Collider() {};
 	virtual ~Collider() {};
+
+	virtual void ReCalculateBounds() = 0;
 public:
 	Bounds Bound;
 	reactphysics3d::CollisionShape* Shape = nullptr;

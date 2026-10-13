@@ -283,8 +283,11 @@ bool Renderer::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionM
 		if (rigidbody) 
 		{
 			rigidbody->SetPosition(gameObject.transform.Position);
-			rigidbody->SetRotation(gameObject.transform.Rotation);
+			rigidbody->SetRotation(gameObject.transform.Rotation);	
 		}
+
+		Collider* collider = gameObject.GetComponent<Collider>();
+		if (collider){collider->ReCalculateBounds();}
 	}
 	return manipulating;
 }

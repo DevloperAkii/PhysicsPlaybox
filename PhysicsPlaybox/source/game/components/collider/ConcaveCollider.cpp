@@ -90,3 +90,8 @@ void ConcaveCollider::Save(nlohmann::json& data)
 {
     data["name"] = "Concave Collider";
 }
+
+void ConcaveCollider::ReCalculateBounds()
+{
+    //TODO
+}

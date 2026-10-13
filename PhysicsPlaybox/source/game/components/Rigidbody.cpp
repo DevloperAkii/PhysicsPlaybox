@@ -59,6 +59,7 @@ void Rigidbody::Init()
 			m_Collider = collider;
 		}
 	}
+	m_Rigidbody->setIsDebugEnabled(true);
 }
 
 void Rigidbody::Update()

@@ -22,6 +22,10 @@ public:
 	void SetPosition(glm::vec3 newPosition);
 	void SetRotation(glm::quat newRotation);
 	void SetGravity(bool gravity);
+
+	inline rp3d::BodyType GetBodyType() {return m_BodyType;}
+
+	rp3d::RigidBody* GetRigidbody() {return m_Rigidbody;}
 private:
 	reactphysics3d::RigidBody* m_Rigidbody = nullptr;
 	reactphysics3d::PhysicsWorld* m_PhysicsWorld = nullptr;

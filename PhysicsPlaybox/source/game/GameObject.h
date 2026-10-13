@@ -16,12 +16,13 @@ public:
 	~GameObject();
 
 	template<typename TComponent, typename... Args>
-	void AddComponet(Args&&... args) // Added && here
+	TComponent* AddComponent(Args&&... args) // Added && here
 	{
 		std::shared_ptr<TComponent> component = std::make_shared<TComponent>(std::forward<Args>(args)...);
 		component->parent = this;
 		for (auto comp : m_Components) comp->OnComponentAdd(*component);
-		m_Components.push_back(std::move(component));
+		m_Components.push_back(component);
+		return component.get();
 
 	}
 	template<typename TComponent>

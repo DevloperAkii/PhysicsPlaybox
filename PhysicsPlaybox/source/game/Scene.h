@@ -13,6 +13,8 @@
 #include "game/components/MeshRenderer.h"
 #include "game/components/collider/SphereCollider.h"
 #include "game/components/collider/BoxCollider.h"
+#include "game/components/PlayerController.h"
+#include "game/components/PlayerCamera.h"
 
 class Scene 
 {
@@ -21,6 +23,9 @@ public:
 	~Scene();
 
 	std::shared_ptr<GameObject> CreateGameObject(std::string const& name);
+	std::shared_ptr<GameObject> DuplicateGameObject(GameObject& copyGameObject);
+	void DeleteGameObject(std::string const& name);
+	void DeleteGameObject(int index);
 	std::shared_ptr<GameObject> GetGameObjectByName(std::string const& name);
 
 	void Init();

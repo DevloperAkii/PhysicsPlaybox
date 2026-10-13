@@ -13,6 +13,8 @@
 #include "game/components/collider/SphereCollider.h"
 #include "game/components/collider/ConvexCollider.h"
 #include "game/components/collider/ConcaveCollider.h"
+#include "game/components/PlayerController.h"
+#include "game/components/PlayerCamera.h"
 
 
 #include "game/Scene.h"
@@ -54,20 +56,18 @@ private:
 
 	Framebuffer& m_DefaultFramebuffer;
 
-	ViewportCamera m_Camera = ViewportCamera(m_DefaultFramebuffer);
+	ViewportCamera m_ViewportCamera = ViewportCamera(m_DefaultFramebuffer);
 
-	std::shared_ptr<Shader> m_TextureShader;
-	std::shared_ptr<Shader> m_ColorShader;
 	std::shared_ptr<Shader> m_SkyboxShader;
 
 	std::shared_ptr<Model> m_SkyboxCube;
 
-	Scene m_DefualtScene;
+	Scene m_GameScene;
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;
 
-	bool m_BeginPhysics = false;
+	bool m_Play = false;
 
 	CameraUniformBlock m_CameraUniformBlock = CameraUniformBlock();
 	DirectionalLight m_LightBlock = DirectionalLight();

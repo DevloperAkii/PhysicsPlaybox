@@ -11,8 +11,14 @@ BoxCollider::~BoxCollider()
 
 void BoxCollider::Init()
 {
-	glm::vec3 scale = parent->transform.Scale * Bound.Scale;
-	Shape = m_PhysicsCommon->createBoxShape({ scale.x, scale.y, scale.z });
+	Shape = m_PhysicsCommon->createBoxShape
+	(
+		{
+			parent->transform.Scale.x * Bound.Scale.x,
+			parent->transform.Scale.y * Bound.Scale.y,
+			parent->transform.Scale.z * Bound.Scale.z
+		}
+	);
 }
 
 void BoxCollider::Update()
@@ -43,4 +49,15 @@ void BoxCollider::Save(nlohmann::json& data)
 		Bound.Scale.y,
 		Bound.Scale.z 
 	};
+}
+
+void BoxCollider::ReCalculateBounds()
+{
+	auto boxShape = dynamic_cast<reactphysics3d::BoxShape*>(Shape);
+	boxShape->setHalfExtents(
+		{
+			parent->transform.Scale.x * Bound.Scale.x,
+			parent->transform.Scale.y * Bound.Scale.y,
+			parent->transform.Scale.z * Bound.Scale.z 
+		});
 }

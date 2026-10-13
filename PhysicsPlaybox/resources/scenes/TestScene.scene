@@ -39,21 +39,21 @@
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
                                 "value": [
-                                    1.377480387687683,
-                                    -1.3086432218551636,
-                                    0.0,
-                                    0.0,
-                                    1.3086432218551636,
-                                    1.377480387687683,
+                                    30.3088436126709,
                                     0.0,
                                     0.0,
                                     0.0,
                                     0.0,
-                                    1.899999976158142,
+                                    -0.04342389106750488,
+                                    -0.9990567564964294,
                                     0.0,
-                                    -1.4057252407073975,
-                                    -4.368333339691162,
                                     0.0,
+                                    0.9990567564964294,
+                                    -0.04342389106750488,
+                                    0.0,
+                                    0.0,
+                                    -4.842881679534912,
+                                    29.991605758666992,
                                     1.0
                                 ]
                             }
@@ -93,133 +93,77 @@
             ]
         },
         {
-            "name": "Box",
+            "name": "Light",
             "transform": {
                 "position": [
-                    4.988676071166992,
-                    6.091946125030518,
-                    0.33971989154815674
+                    0.0,
+                    4.0,
+                    0.0
                 ],
                 "rotation": [
-                    0.0005012226174585521,
-                    -0.0292199719697237,
-                    -0.00015169476682785898,
-                    0.9995728731155396
+                    -0.997200071811676,
+                    -0.0,
+                    0.0,
+                    0.0747796893119812
                 ],
                 "scale": [
-                    0.9999899864196777,
-                    0.9999961853027344,
-                    0.9999911785125732
+                    1.0,
+                    1.0000184774398804,
+                    1.0000184774398804
                 ]
             },
             "components": [
                 {
                     "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Box/Box.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/TextureShader.glsl",
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Sunlight.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
                         "unifroms": [
-                            {
-                                "name": "u_AboveHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.10000000149011612,
-                                    0.25,
-                                    0.6499999761581421
-                                ]
-                            },
-                            {
-                                "name": "u_HorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.6499999761581421,
-                                    0.7799999713897705,
-                                    0.949999988079071
-                                ]
-                            },
-                            {
-                                "name": "u_BelowHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.15000000596046448,
-                                    0.1599999964237213,
-                                    0.18000000715255737
-                                ]
-                            },
                             {
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
                                 "value": [
-                                    6.572015285491943,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
                                     1.0,
                                     0.0,
                                     0.0,
                                     0.0,
                                     0.0,
-                                    1.0,
+                                    -0.9888343214988708,
+                                    -0.14914338290691376,
                                     0.0,
-                                    0.7055943608283997,
-                                    -4.95180082321167,
-                                    -4.724377632141113,
+                                    0.0,
+                                    0.14914338290691376,
+                                    -0.9888343214988708,
+                                    0.0,
+                                    0.0,
+                                    4.0,
+                                    0.0,
                                     1.0
                                 ]
                             }
                         ]
                     },
                     "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                },
-                {
-                    "data": {
-                        "body_type": "Dynamic"
-                    },
-                    "type": "Rigidbody"
                 }
             ]
         },
         {
-            "name": "Ball",
+            "name": "Player",
             "transform": {
                 "position": [
-                    5.60814094543457,
-                    3.519944190979004,
-                    0.4206354022026062
+                    -0.5912343263626099,
+                    -4.67309045791626,
+                    -19.76505470275879
                 ],
                 "rotation": [
-                    -0.03410892188549042,
-                    -0.08392195403575897,
-                    0.9939929842948914,
-                    0.06141289323568344
+                    0.5628852248191833,
+                    0.32064345479011536,
+                    0.39384254813194275,
+                    -0.6521012783050537
                 ],
                 "scale": [
-                    0.9998047947883606,
-                    0.9998270273208618,
-                    0.9999999403953552
+                    1.0,
+                    1.0,
+                    1.0
                 ]
             },
             "components": [
@@ -232,30 +176,30 @@
                                 "name": "u_Color",
                                 "type": "Vec3",
                                 "value": [
-                                    1.0,
-                                    1.0,
-                                    1.0
+                                    0.800000011920929,
+                                    0.800000011920929,
+                                    0.800000011920929
                                 ]
                             },
                             {
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
                                 "value": [
-                                    0.9985641241073608,
-                                    0.0008683850755915046,
-                                    0.05346241593360901,
+                                    0.4841516613960266,
+                                    -0.15267956256866455,
+                                    0.8615603446960449,
                                     0.0,
-                                    -0.0009314462076872587,
-                                    0.999998927116394,
-                                    0.0011545419692993164,
+                                    0.8746213912963867,
+                                    0.056096553802490234,
+                                    -0.48155030608177185,
                                     0.0,
-                                    -0.05346153303980827,
-                                    -0.0012026855256408453,
-                                    0.9985671043395996,
+                                    0.025192290544509888,
+                                    0.9866824150085449,
+                                    0.16069597005844116,
                                     0.0,
-                                    0.057146187871694565,
-                                    -2.510272264480591,
-                                    0.10658714920282364,
+                                    -0.5912343263626099,
+                                    -4.67309045791626,
+                                    -19.76505470275879,
                                     1.0
                                 ]
                             }
@@ -291,592 +235,9 @@
                         "body_type": "Dynamic"
                     },
                     "type": "Rigidbody"
-                }
-            ]
-        },
-        {
-            "name": "Light",
-            "transform": {
-                "position": [
-                    0.0,
-                    4.0,
-                    0.0
-                ],
-                "rotation": [
-                    -0.13025511801242828,
-                    -0.0,
-                    0.0,
-                    0.9914805293083191
-                ],
-                "scale": [
-                    1.0,
-                    0.9999972581863403,
-                    0.9999972581863403
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Sunlight.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    1.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.9660645723342896,
-                                    -0.2582901120185852,
-                                    0.0,
-                                    0.0,
-                                    0.2582901120185852,
-                                    0.9660645723342896,
-                                    0.0,
-                                    0.0,
-                                    4.0,
-                                    0.0,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                }
-            ]
-        },
-        {
-            "name": "Ball",
-            "transform": {
-                "position": [
-                    0.057146187871694565,
-                    -2.510272264480591,
-                    0.10658714920282364
-                ],
-                "rotation": [
-                    0.0005895184585824609,
-                    -0.026740655303001404,
-                    0.00045012004557065666,
-                    0.9996421933174133
-                ],
-                "scale": [
-                    0.9999946355819702,
-                    1.0,
-                    0.9999979138374329
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Ball.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_Color",
-                                "type": "Vec3",
-                                "value": [
-                                    1.0,
-                                    1.0,
-                                    1.0
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    0.9985641241073608,
-                                    0.0008683850755915046,
-                                    0.05346241593360901,
-                                    0.0,
-                                    -0.0009314462076872587,
-                                    0.999998927116394,
-                                    0.0011545419692993164,
-                                    0.0,
-                                    -0.05346153303980827,
-                                    -0.0012026855256408453,
-                                    0.9985671043395996,
-                                    0.0,
-                                    0.057146187871694565,
-                                    -2.510272264480591,
-                                    0.10658714920282364,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
                 },
                 {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                },
-                {
-                    "data": {
-                        "body_type": "Dynamic"
-                    },
-                    "type": "Rigidbody"
-                }
-            ]
-        },
-        {
-            "name": "Box",
-            "transform": {
-                "position": [
-                    6.820167541503906,
-                    -4.846182823181152,
-                    0.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    4.1143059730529785
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Box/Box.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/TextureShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_AboveHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.10000000149011612,
-                                    0.25,
-                                    0.6499999761581421
-                                ]
-                            },
-                            {
-                                "name": "u_HorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.6499999761581421,
-                                    0.7799999713897705,
-                                    0.949999988079071
-                                ]
-                            },
-                            {
-                                "name": "u_BelowHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.15000000596046448,
-                                    0.1599999964237213,
-                                    0.18000000715255737
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    6.572015285491943,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.7055943608283997,
-                                    -4.95180082321167,
-                                    -4.724377632141113,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                },
-                {
-                    "data": {
-                        "body_type": "Dynamic"
-                    },
-                    "type": "Rigidbody"
-                }
-            ]
-        },
-        {
-            "name": "Box",
-            "transform": {
-                "position": [
-                    -4.807833671569824,
-                    -4.935703754425049,
-                    0.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    4.289976119995117
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Box/Box.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/TextureShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_AboveHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.10000000149011612,
-                                    0.25,
-                                    0.6499999761581421
-                                ]
-                            },
-                            {
-                                "name": "u_HorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.6499999761581421,
-                                    0.7799999713897705,
-                                    0.949999988079071
-                                ]
-                            },
-                            {
-                                "name": "u_BelowHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.15000000596046448,
-                                    0.1599999964237213,
-                                    0.18000000715255737
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    6.572015285491943,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.7055943608283997,
-                                    -4.95180082321167,
-                                    -4.724377632141113,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                },
-                {
-                    "data": {
-                        "body_type": "Dynamic"
-                    },
-                    "type": "Rigidbody"
-                }
-            ]
-        },
-        {
-            "name": "Box",
-            "transform": {
-                "position": [
-                    0.7725963592529297,
-                    -4.782926559448242,
-                    4.519575595855713
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0
-                ],
-                "scale": [
-                    7.784943103790283,
-                    1.0,
-                    1.0
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Box/Box.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/TextureShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_AboveHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.10000000149011612,
-                                    0.25,
-                                    0.6499999761581421
-                                ]
-                            },
-                            {
-                                "name": "u_HorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.6499999761581421,
-                                    0.7799999713897705,
-                                    0.949999988079071
-                                ]
-                            },
-                            {
-                                "name": "u_BelowHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.15000000596046448,
-                                    0.1599999964237213,
-                                    0.18000000715255737
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    6.572015285491943,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.7055943608283997,
-                                    -4.95180082321167,
-                                    -4.724377632141113,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                },
-                {
-                    "data": {
-                        "body_type": "Dynamic"
-                    },
-                    "type": "Rigidbody"
-                }
-            ]
-        },
-        {
-            "name": "Box",
-            "transform": {
-                "position": [
-                    0.7055943608283997,
-                    -4.95180082321167,
-                    -4.724377632141113
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0
-                ],
-                "scale": [
-                    6.572015285491943,
-                    1.0,
-                    1.0
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Box/Box.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/TextureShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_AboveHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.10000000149011612,
-                                    0.25,
-                                    0.6499999761581421
-                                ]
-                            },
-                            {
-                                "name": "u_HorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.6499999761581421,
-                                    0.7799999713897705,
-                                    0.949999988079071
-                                ]
-                            },
-                            {
-                                "name": "u_BelowHorizonColor",
-                                "type": "Vec3",
-                                "value": [
-                                    0.15000000596046448,
-                                    0.1599999964237213,
-                                    0.18000000715255737
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    6.572015285491943,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    1.0,
-                                    0.0,
-                                    0.7055943608283997,
-                                    -4.95180082321167,
-                                    -4.724377632141113,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                },
-                {
-                    "data": {
-                        "body_type": "Dynamic"
-                    },
-                    "type": "Rigidbody"
+                    "type": "Player Controller"
                 }
             ]
         },
@@ -884,20 +245,20 @@
             "name": "Plane",
             "transform": {
                 "position": [
-                    -1.4057252407073975,
-                    -4.368333339691162,
+                    30.097278594970703,
+                    -4.952441215515137,
                     0.0
                 ],
                 "rotation": [
                     0.0,
-                    -0.0,
-                    -0.37081682682037354,
-                    0.9287060499191284
+                    0.0,
+                    0.7072268724441528,
+                    0.706986665725708
                 ],
                 "scale": [
-                    1.899999737739563,
-                    1.899999737739563,
-                    1.899999976158142
+                    0.9680595993995667,
+                    0.9999998807907104,
+                    29.984968185424805
                 ]
             },
             "components": [
@@ -919,21 +280,21 @@
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
                                 "value": [
-                                    1.377480387687683,
-                                    -1.3086432218551636,
-                                    0.0,
-                                    0.0,
-                                    1.3086432218551636,
-                                    1.377480387687683,
+                                    30.3088436126709,
                                     0.0,
                                     0.0,
                                     0.0,
                                     0.0,
-                                    1.899999976158142,
+                                    -0.04342389106750488,
+                                    -0.9990567564964294,
                                     0.0,
-                                    -1.4057252407073975,
-                                    -4.368333339691162,
                                     0.0,
+                                    0.9990567564964294,
+                                    -0.04342389106750488,
+                                    0.0,
+                                    0.0,
+                                    -4.842881679534912,
+                                    29.991605758666992,
                                     1.0
                                 ]
                             }
@@ -959,6 +320,418 @@
                                 1.0,
                                 1.0,
                                 1.0
+                            ]
+                        }
+                    },
+                    "type": "Box Collider"
+                },
+                {
+                    "data": {
+                        "body_type": "Static"
+                    },
+                    "type": "Rigidbody"
+                }
+            ]
+        },
+        {
+            "name": "Plane",
+            "transform": {
+                "position": [
+                    -29.953018188476563,
+                    -4.797786712646484,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.7283428311347961,
+                    0.6852129101753235
+                ],
+                "scale": [
+                    1.000002384185791,
+                    1.000002384185791,
+                    30.126237869262695
+                ]
+            },
+            "components": [
+                {
+                    "data": {
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
+                        "unifroms": [
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ]
+                            },
+                            {
+                                "name": "u_ModelMatrix",
+                                "type": "Mat4",
+                                "value": [
+                                    30.3088436126709,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    -0.04342389106750488,
+                                    -0.9990567564964294,
+                                    0.0,
+                                    0.0,
+                                    0.9990567564964294,
+                                    -0.04342389106750488,
+                                    0.0,
+                                    0.0,
+                                    -4.842881679534912,
+                                    29.991605758666992,
+                                    1.0
+                                ]
+                            }
+                        ]
+                    },
+                    "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "scale": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ]
+                        }
+                    },
+                    "type": "Box Collider"
+                },
+                {
+                    "data": {
+                        "body_type": "Static"
+                    },
+                    "type": "Rigidbody"
+                }
+            ]
+        },
+        {
+            "name": "Plane",
+            "transform": {
+                "position": [
+                    0.0030727374833077192,
+                    -5.043485641479492,
+                    -30.119640350341797
+                ],
+                "rotation": [
+                    0.7055853605270386,
+                    -0.0035248510539531708,
+                    0.0009021779987961054,
+                    0.7086156606674194
+                ],
+                "scale": [
+                    30.72319984436035,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "data": {
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
+                        "unifroms": [
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ]
+                            },
+                            {
+                                "name": "u_ModelMatrix",
+                                "type": "Mat4",
+                                "value": [
+                                    30.3088436126709,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    -0.04342389106750488,
+                                    -0.9990567564964294,
+                                    0.0,
+                                    0.0,
+                                    0.9990567564964294,
+                                    -0.04342389106750488,
+                                    0.0,
+                                    0.0,
+                                    -4.842881679534912,
+                                    29.991605758666992,
+                                    1.0
+                                ]
+                            }
+                        ]
+                    },
+                    "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "scale": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ]
+                        }
+                    },
+                    "type": "Box Collider"
+                },
+                {
+                    "data": {
+                        "body_type": "Static"
+                    },
+                    "type": "Rigidbody"
+                }
+            ]
+        },
+        {
+            "name": "Plane",
+            "transform": {
+                "position": [
+                    0.0,
+                    -4.842881679534912,
+                    29.991605758666992
+                ],
+                "rotation": [
+                    -0.7222962975502014,
+                    -0.0,
+                    0.0,
+                    0.6915837526321411
+                ],
+                "scale": [
+                    30.3088436126709,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "data": {
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
+                        "unifroms": [
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ]
+                            },
+                            {
+                                "name": "u_ModelMatrix",
+                                "type": "Mat4",
+                                "value": [
+                                    30.3088436126709,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    -0.04342389106750488,
+                                    -0.9990567564964294,
+                                    0.0,
+                                    0.0,
+                                    0.9990567564964294,
+                                    -0.04342389106750488,
+                                    0.0,
+                                    0.0,
+                                    -4.842881679534912,
+                                    29.991605758666992,
+                                    1.0
+                                ]
+                            }
+                        ]
+                    },
+                    "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "scale": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ]
+                        }
+                    },
+                    "type": "Box Collider"
+                },
+                {
+                    "data": {
+                        "body_type": "Static"
+                    },
+                    "type": "Rigidbody"
+                }
+            ]
+        },
+        {
+            "name": "PlayerCamera",
+            "transform": {
+                "position": [
+                    -4.196348667144775,
+                    -0.24906253814697266,
+                    -28.21674919128418
+                ],
+                "rotation": [
+                    -0.02509518526494503,
+                    -0.9720233678817749,
+                    -0.12279310822486877,
+                    0.19865208864212036
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "Player Camera"
+                }
+            ]
+        },
+        {
+            "name": "Box",
+            "transform": {
+                "position": [
+                    0.0,
+                    -6.12751579284668,
+                    2.1165146827697754
+                ],
+                "rotation": [
+                    -0.3532913029193878,
+                    -0.0,
+                    0.0,
+                    0.9355133771896362
+                ],
+                "scale": [
+                    4.254199504852295,
+                    4.254201889038086,
+                    4.254201889038086
+                ]
+            },
+            "components": [
+                {
+                    "data": {
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Box/Box.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/TextureShader.glsl",
+                        "unifroms": [
+                            {
+                                "name": "u_AboveHorizonColor",
+                                "type": "Vec3",
+                                "value": [
+                                    0.10000000149011612,
+                                    0.25,
+                                    0.6499999761581421
+                                ]
+                            },
+                            {
+                                "name": "u_HorizonColor",
+                                "type": "Vec3",
+                                "value": [
+                                    0.6499999761581421,
+                                    0.7799999713897705,
+                                    0.949999988079071
+                                ]
+                            },
+                            {
+                                "name": "u_BelowHorizonColor",
+                                "type": "Vec3",
+                                "value": [
+                                    0.15000000596046448,
+                                    0.1599999964237213,
+                                    0.18000000715255737
+                                ]
+                            },
+                            {
+                                "name": "u_ModelMatrix",
+                                "type": "Mat4",
+                                "value": [
+                                    4.254199504852295,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    3.192227602005005,
+                                    -2.8121018409729004,
+                                    0.0,
+                                    0.0,
+                                    2.8121018409729004,
+                                    3.192227602005005,
+                                    0.0,
+                                    0.0,
+                                    -6.12751579284668,
+                                    2.1165146827697754,
+                                    1.0
+                                ]
+                            }
+                        ]
+                    },
+                    "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                -6.12751579284668,
+                                2.1165146827697754
+                            ],
+                            "rotation": [
+                                -0.964194655418396,
+                                0.0,
+                                -0.0,
+                                -0.26519542932510376
+                            ],
+                            "scale": [
+                                4.254199504852295,
+                                4.254201889038086,
+                                4.254201889038086
                             ]
                         }
                     },
