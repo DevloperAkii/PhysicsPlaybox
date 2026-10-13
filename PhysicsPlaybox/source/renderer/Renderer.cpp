@@ -58,7 +58,11 @@ Renderer::Renderer()
 
 Renderer::~Renderer()
 {
+	if (m_DebugLineVAO)
+		glDeleteVertexArrays(1, &m_DebugLineVAO);
 
+	if (m_DebugLineVBO)
+		glDeleteBuffers(1, &m_DebugLineVBO);
 }
 
 void Renderer::SetPipeline(RenderPipeline& pipeline)
@@ -168,6 +172,64 @@ void Renderer::Sumbit(RenderCommand& command)
 	m_OpaqueObjectRenderCommands.push_back(command);
 }
 
+void Renderer::SubmitDebugLines(
+	const std::vector<glm::vec3>& vertices,
+	Shader& shader,
+	const glm::vec3& color)
+{
+	if (vertices.empty())
+		return;
+
+	if (m_DebugLineVAO == 0)
+	{
+		glGenVertexArrays(1, &m_DebugLineVAO);
+		glGenBuffers(1, &m_DebugLineVBO);
+
+		glBindVertexArray(m_DebugLineVAO);
+		glBindBuffer(GL_ARRAY_BUFFER, m_DebugLineVBO);
+
+		glEnableVertexAttribArray(0);
+		glVertexAttribPointer(
+			0, 3, GL_FLOAT, GL_FALSE,
+			sizeof(glm::vec3), nullptr
+		);
+
+		glBindVertexArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, m_DebugLineVBO);
+
+	glBufferData(
+		GL_ARRAY_BUFFER,
+		vertices.size() * sizeof(glm::vec3),
+		vertices.data(),
+		GL_DYNAMIC_DRAW
+	);
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+	RenderCommand cmd;
+	cmd.VertexArray = m_DebugLineVAO;
+	cmd.VertexCount = static_cast<uint32_t>(vertices.size());
+	cmd.Shader = &shader;
+	cmd.Lit = false;
+
+	// The vertices are already in world space.
+	cmd.Uniforms.push_back({
+		UniformType::Mat4,
+		"u_ModelMatrix",
+		glm::mat4(1.0f)
+		});
+
+	cmd.Uniforms.push_back({
+		UniformType::Vec3,
+		"u_Color",
+		color
+		});
+
+	m_OpaqueObjectRenderCommands.push_back(cmd);
+}
 
 void Renderer::EndFrame()
 {

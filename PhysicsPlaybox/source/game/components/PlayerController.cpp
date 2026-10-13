@@ -24,7 +24,7 @@ void PlayerController::Init()
 
 void PlayerController::Update()
 {
-	if (!m_Rigidbody && !m_PlayerCamera) return;
+	if (!m_Rigidbody || !m_PlayerCamera) return;
 
 	m_KeyboardInput = glm::vec2(0.0f);
 

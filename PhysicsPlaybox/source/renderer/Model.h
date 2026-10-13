@@ -90,6 +90,8 @@ private:
 private:
 	friend class ResourceManager;
 	friend class MeshRenderer;
+	friend class ConcaveCollider;
+	friend class ConvexCollider;
 
 	std::vector<MeshMaterial> m_Materials;
 	std::vector<UniformData> m_UnifromData;

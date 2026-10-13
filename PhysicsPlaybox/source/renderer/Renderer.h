@@ -144,6 +144,7 @@ public:
 	void Sumbit(Model& model, Shader& shader);
 	void Sumbit(Grid& grid, Shader& shader);
 	void Sumbit(RenderCommand& command);
+	void SubmitDebugLines(const std::vector<glm::vec3>& vertices, Shader& shader, const glm::vec3& color);
 	void EndFrame();
 
 	static bool RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, GameObject& gameObject);
@@ -156,6 +157,10 @@ private:
 	std::vector<RenderCommand> m_OpaqueObjectRenderCommands;
 	std::vector<RenderCommand> m_TransparentObjectRenderCommands;
 	std::vector<GlobalUniform> m_GlobalUnifroms;
+
 	uint32_t m_ShdadowMap = 0;
+	uint32_t m_DebugLineVAO = 0;
+	uint32_t m_DebugLineVBO = 0;
+
 	RenderPipeline* m_CurrentPipeline = nullptr;
 };

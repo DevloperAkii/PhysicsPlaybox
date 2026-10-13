@@ -9,19 +9,23 @@ class ConcaveCollider : public Collider
 {
 public:
     ConcaveCollider(
-        reactphysics3d::PhysicsCommon* physicsCommon,
+        rp3d::PhysicsCommon* physicsCommon,
         Model& model
     );
 
-    ~ConcaveCollider();
+    ~ConcaveCollider() override = default;
 
-    virtual void Init() override;
-    virtual void Update() override;
-    virtual void Save(nlohmann::json& data) override;
-	virtual void ReCalculateBounds() override;
+    void Init() override;
+    void Update() override;
+    void Save(nlohmann::json& data) override;
+    void ReCalculateBounds() override;
+    Model& GetModel() {
+        return m_Model;
+    }
+
 private:
-    reactphysics3d::PhysicsCommon* m_PhysicsCommon;
+    rp3d::PhysicsCommon* m_PhysicsCommon = nullptr;
     Model& m_Model;
 
-    reactphysics3d::TriangleMesh* m_TriangleMesh = nullptr;
+    rp3d::TriangleMesh* m_TriangleMesh = nullptr;
 };

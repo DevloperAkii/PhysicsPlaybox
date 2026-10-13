@@ -1,98 +1,6 @@
 {
     "GameObjects": [
         {
-            "name": "Plane",
-            "transform": {
-                "position": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0
-                ],
-                "scale": [
-                    40.0,
-                    0.10000000149011612,
-                    40.0
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_Color",
-                                "type": "Vec3",
-                                "value": [
-                                    0.800000011920929,
-                                    0.800000011920929,
-                                    0.800000011920929
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    8.940696716308594e-08,
-                                    -1.4999998807907104,
-                                    0.0,
-                                    0.0,
-                                    0.09999991208314896,
-                                    5.960459681375596e-09,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    40.0,
-                                    0.0,
-                                    -40.0,
-                                    1.5,
-                                    0.0,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                },
-                {
-                    "data": {
-                        "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
-                }
-            ]
-        },
-        {
             "name": "Box",
             "transform": {
                 "position": [
@@ -207,7 +115,7 @@
             "transform": {
                 "position": [
                     0.0,
-                    4.649137496948242,
+                    4.5,
                     0.0
                 ],
                 "rotation": [
@@ -245,9 +153,18 @@
                                     1.0,
                                     0.0,
                                     0.0,
-                                    4.649137496948242,
+                                    4.5,
                                     0.0,
                                     1.0
+                                ]
+                            },
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    0.800000011920929,
+                                    0.800000011920929,
+                                    0.800000011920929
                                 ]
                             }
                         ]
@@ -292,15 +209,15 @@
             "name": "PlayerCamera",
             "transform": {
                 "position": [
-                    -6.088484287261963,
-                    11.592424392700195,
-                    4.326791763305664
+                    -7.843587875366211,
+                    11.00181770324707,
+                    -0.4522247314453125
                 ],
                 "rotation": [
-                    -0.24195092916488647,
-                    -0.44132429361343384,
-                    -0.12488134950399399,
-                    0.8550422191619873
+                    -0.16781079769134521,
+                    -0.7051095962524414,
+                    -0.1777646243572235,
+                    0.6656273603439331
                 ],
                 "scale": [
                     1.0,
@@ -601,6 +518,99 @@
             "name": "Plane",
             "transform": {
                 "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "scale": [
+                    40.0,
+                    0.10000000149011612,
+                    40.0
+                ]
+            },
+            "components": [
+                {
+                    "data": {
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
+                        "unifroms": [
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    0.800000011920929,
+                                    0.800000011920929,
+                                    0.800000011920929
+                                ]
+                            },
+                            {
+                                "name": "u_ModelMatrix",
+                                "type": "Mat4",
+                                "value": [
+                                    1.7881393432617188e-07,
+                                    1.499999761581421,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.1920929132713809e-08,
+                                    -0.09999998658895493,
+                                    0.0,
+                                    -39.999996185302734,
+                                    0.0,
+                                    4.76837158203125e-06,
+                                    0.0,
+                                    0.0,
+                                    1.5,
+                                    40.0,
+                                    1.0
+                                ]
+                            }
+                        ]
+                    },
+                    "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "bounds": {
+                            "position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "scale": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ]
+                        },
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj"
+                    },
+                    "name": "Concave Collider"
+                },
+                {
+                    "data": {
+                        "body_type": "Static"
+                    },
+                    "type": "Rigidbody"
+                }
+            ]
+        },
+        {
+            "name": "Plane",
+            "transform": {
+                "position": [
                     40.0,
                     1.5,
                     0.0
@@ -608,12 +618,12 @@
                 "rotation": [
                     0.0,
                     0.0,
-                    0.7071066498756409,
-                    0.7071069478988647
+                    0.7071067690849304,
+                    0.7071067690849304
                 ],
                 "scale": [
                     1.5,
-                    0.09999991953372955,
+                    0.10000000149011612,
                     40.0
                 ]
             },
@@ -636,21 +646,21 @@
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
                                 "value": [
-                                    8.940696716308594e-08,
-                                    -1.4999998807907104,
-                                    0.0,
-                                    0.0,
-                                    0.09999991208314896,
-                                    5.960459681375596e-09,
+                                    1.7881393432617188e-07,
+                                    1.499999761581421,
                                     0.0,
                                     0.0,
                                     0.0,
+                                    1.1920929132713809e-08,
+                                    -0.09999998658895493,
                                     0.0,
-                                    40.0,
+                                    -39.999996185302734,
                                     0.0,
-                                    -40.0,
+                                    4.76837158203125e-06,
+                                    0.0,
+                                    0.0,
                                     1.5,
-                                    0.0,
+                                    40.0,
                                     1.0
                                 ]
                             }
@@ -677,199 +687,16 @@
                                 1.0,
                                 1.0
                             ]
-                        }
+                        },
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj"
                     },
-                    "type": "Box Collider"
+                    "name": "Concave Collider"
                 },
                 {
                     "data": {
                         "body_type": "Static"
                     },
                     "type": "Rigidbody"
-                }
-            ]
-        },
-        {
-            "name": "Plane_Copy",
-            "transform": {
-                "position": [
-                    0.0,
-                    1.5,
-                    -40.0
-                ],
-                "rotation": [
-                    0.5000001192092896,
-                    0.49999991059303284,
-                    0.49999991059303284,
-                    0.5000001192092896
-                ],
-                "scale": [
-                    1.5,
-                    0.09999991953372955,
-                    40.0
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
-                },
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_Color",
-                                "type": "Vec3",
-                                "value": [
-                                    0.800000011920929,
-                                    0.800000011920929,
-                                    0.800000011920929
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    8.940696716308594e-08,
-                                    -1.4999998807907104,
-                                    0.0,
-                                    0.0,
-                                    0.09999991208314896,
-                                    5.960459681375596e-09,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    40.0,
-                                    0.0,
-                                    -40.0,
-                                    1.5,
-                                    0.0,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
-                }
-            ]
-        },
-        {
-            "name": "Plane_Copy_Copy",
-            "transform": {
-                "position": [
-                    0.004565879702568054,
-                    1.5045658349990845,
-                    40.0
-                ],
-                "rotation": [
-                    -0.4999999701976776,
-                    -0.4999999701976776,
-                    0.4999999701976776,
-                    0.4999999701976776
-                ],
-                "scale": [
-                    1.5,
-                    0.09999991953372955,
-                    40.0
-                ]
-            },
-            "components": [
-                {
-                    "data": {
-                        "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
-                },
-                {
-                    "data": {
-                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
-                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
-                        "unifroms": [
-                            {
-                                "name": "u_Color",
-                                "type": "Vec3",
-                                "value": [
-                                    0.800000011920929,
-                                    0.800000011920929,
-                                    0.800000011920929
-                                ]
-                            },
-                            {
-                                "name": "u_ModelMatrix",
-                                "type": "Mat4",
-                                "value": [
-                                    8.940696716308594e-08,
-                                    -1.4999998807907104,
-                                    0.0,
-                                    0.0,
-                                    0.09999991208314896,
-                                    5.960459681375596e-09,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    0.0,
-                                    40.0,
-                                    0.0,
-                                    -40.0,
-                                    1.5,
-                                    0.0,
-                                    1.0
-                                ]
-                            }
-                        ]
-                    },
-                    "type": "Mesh Renderer"
-                },
-                {
-                    "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
-                    },
-                    "type": "Box Collider"
                 }
             ]
         },
@@ -889,17 +716,11 @@
                 ],
                 "scale": [
                     1.5,
-                    0.09999991953372955,
+                    0.10000000149011612,
                     40.0
                 ]
             },
             "components": [
-                {
-                    "data": {
-                        "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
-                },
                 {
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
@@ -918,21 +739,21 @@
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
                                 "value": [
-                                    8.940696716308594e-08,
-                                    -1.4999998807907104,
-                                    0.0,
-                                    0.0,
-                                    0.09999991208314896,
-                                    5.960459681375596e-09,
+                                    1.7881393432617188e-07,
+                                    1.499999761581421,
                                     0.0,
                                     0.0,
                                     0.0,
+                                    1.1920929132713809e-08,
+                                    -0.09999998658895493,
                                     0.0,
-                                    40.0,
+                                    -39.999996185302734,
                                     0.0,
-                                    -40.0,
+                                    4.76837158203125e-06,
+                                    0.0,
+                                    0.0,
                                     1.5,
-                                    0.0,
+                                    40.0,
                                     1.0
                                 ]
                             }
@@ -942,26 +763,147 @@
                 },
                 {
                     "data": {
-                        "bounds": {
-                            "position": [
-                                0.0,
-                                0.0,
-                                0.0
-                            ],
-                            "rotation": [
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
-                            ],
-                            "scale": [
-                                1.0,
-                                1.0,
-                                1.0
-                            ]
-                        }
+                        "body_type": "Static"
                     },
-                    "type": "Box Collider"
+                    "type": "Rigidbody"
+                }
+            ]
+        },
+        {
+            "name": "Plane_Copy",
+            "transform": {
+                "position": [
+                    0.0,
+                    1.5,
+                    -40.0
+                ],
+                "rotation": [
+                    0.4999999701976776,
+                    0.4999999701976776,
+                    0.4999999701976776,
+                    0.4999999701976776
+                ],
+                "scale": [
+                    1.5,
+                    0.10000000149011612,
+                    40.0
+                ]
+            },
+            "components": [
+                {
+                    "data": {
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
+                        "unifroms": [
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    0.800000011920929,
+                                    0.800000011920929,
+                                    0.800000011920929
+                                ]
+                            },
+                            {
+                                "name": "u_ModelMatrix",
+                                "type": "Mat4",
+                                "value": [
+                                    1.7881393432617188e-07,
+                                    1.499999761581421,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.1920929132713809e-08,
+                                    -0.09999998658895493,
+                                    0.0,
+                                    -39.999996185302734,
+                                    0.0,
+                                    4.76837158203125e-06,
+                                    0.0,
+                                    0.0,
+                                    1.5,
+                                    40.0,
+                                    1.0
+                                ]
+                            }
+                        ]
+                    },
+                    "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "body_type": "Static"
+                    },
+                    "type": "Rigidbody"
+                }
+            ]
+        },
+        {
+            "name": "Plane_Copy",
+            "transform": {
+                "position": [
+                    0.0,
+                    1.5,
+                    40.0
+                ],
+                "rotation": [
+                    -0.4999999701976776,
+                    -0.4999999701976776,
+                    0.4999999701976776,
+                    0.4999999701976776
+                ],
+                "scale": [
+                    1.5,
+                    0.10000000149011612,
+                    40.0
+                ]
+            },
+            "components": [
+                {
+                    "data": {
+                        "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
+                        "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
+                        "unifroms": [
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    0.800000011920929,
+                                    0.800000011920929,
+                                    0.800000011920929
+                                ]
+                            },
+                            {
+                                "name": "u_ModelMatrix",
+                                "type": "Mat4",
+                                "value": [
+                                    1.7881393432617188e-07,
+                                    1.499999761581421,
+                                    0.0,
+                                    0.0,
+                                    0.0,
+                                    1.1920929132713809e-08,
+                                    -0.09999998658895493,
+                                    0.0,
+                                    -39.999996185302734,
+                                    0.0,
+                                    4.76837158203125e-06,
+                                    0.0,
+                                    0.0,
+                                    1.5,
+                                    40.0,
+                                    1.0
+                                ]
+                            }
+                        ]
+                    },
+                    "type": "Mesh Renderer"
+                },
+                {
+                    "data": {
+                        "body_type": "Static"
+                    },
+                    "type": "Rigidbody"
                 }
             ]
         }

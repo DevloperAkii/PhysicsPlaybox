@@ -1,5 +1,7 @@
 #include "GameScene.h"
 #include "core/Application.h"
+#include "components/collider/ColliderDebug.h"
+
 #include <print>
 
 GameScene::GameScene(Renderer& renderer, Framebuffer& defaultFramebuffer) : m_Renderer(renderer), m_DefaultFramebuffer(defaultFramebuffer),
@@ -18,6 +20,14 @@ m_SkyboxPipeline
 	RenderPipeline::CullFaceData(false),
 	0,
 	RenderPipeline::PolygonType::TRIANGLES
+),
+m_ColliderLinePipeline
+(
+		RenderPipeline::DepthData(true, RenderPipeline::DepthFunction::LESS),
+		RenderPipeline::BlendData(false, RenderPipeline::BlendFunctionFactor::SRC_ALPHA, RenderPipeline::BlendFunctionFactor::ONE_MINUS_SRC_ALPHA),
+		RenderPipeline::CullFaceData(false),
+		0,
+		RenderPipeline::PolygonType::LINES
 )
 {
 	m_Settings.defaultVelocitySolverNbIterations = 8;
@@ -31,6 +41,7 @@ m_SkyboxPipeline
 
 	//Shader
 	m_SkyboxShader = ResourceManager::LoadShader(RESOURCE_PATH"shaders/SkyboxShader.glsl");
+	m_ColliderDebugShader = ResourceManager::LoadShader(RESOURCE_PATH "shaders/ColorShader.glsl");
 
 	//Skybox Cube
 	m_SkyboxCube = ResourceManager::LoadModel(RESOURCE_PATH"models/Box/Box.obj");
@@ -72,7 +83,7 @@ void GameScene::Update(float deltaTime)
 	}
 
 	if (Input::IsKeyHold(Keycode::KEY_LEFT_CONTROL)) {
-		if(Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) m_GameScene.Save(RESOURCE_PATH"scenes/GameScene.scene");
+		if(!m_Play && Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) m_GameScene.Save(RESOURCE_PATH"scenes/GameScene.scene");
 		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_D)) 
 		{
 			if(auto gameobject = m_GameScene.GetAllGameObjects()[m_SelectedGameobject]){
@@ -126,9 +137,24 @@ void GameScene::Render(Renderer& renderer)
 	renderer.NewFrame(m_ViewportCamera);
 
 	m_GameScene.Update();
-	// Make sure m_GameScene.Update() actually queues up work by calling renderer.Submit(...) inside it!
 
 	renderer.EndFrame(); // Processes and renders the opaque object queue
+
+	if (m_ShowColliders && m_ColliderDebugShader)
+	{
+		renderer.SetPipeline(m_ColliderLinePipeline);
+		renderer.NewFrame(m_ViewportCamera);
+
+		auto vertices = BuildColliderDebugGeometry(
+			m_GameScene.GetAllGameObjects());
+
+		renderer.SubmitDebugLines(
+			vertices,
+			*m_ColliderDebugShader,
+			glm::vec3(0.1f, 1.0f, 0.2f));
+
+		renderer.EndFrame();
+	}
 
 	// 3. Environment & Overlays Phase
 	renderer.SetPipeline(m_SkyboxPipeline);
@@ -156,17 +182,18 @@ void GameScene::ImGuiRender()
 	ImGui::Text("FPS %.1f", io.Framerate);
 
 	if (ImGui::Button(!m_Play ? "Play" : "Stop")) m_Play = !m_Play ? true : false;
+	ImGui::Checkbox("Show Colliders", &m_ShowColliders);
 
 	ImGui::Text("Game Object Count %.0f", (float)gameobjects.size());
 
 	if (ImGui::BeginPopupContextWindow())
 	{	
-		if (ImGui::Button("Create a Static Plane")) 
+		if (ImGui::Button("Create a Concave Plane")) 
 		{
 			std::shared_ptr<GameObject> planeGameObject = m_GameScene.CreateGameObject("Plane");
 
 			auto meshRenderer = planeGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Plane.obj", RESOURCE_PATH"shaders/ColorShader.glsl");
-			planeGameObject->AddComponent<BoxCollider>(&m_PhysicsCommon);
+			planeGameObject->AddComponent<ConcaveCollider>(&m_PhysicsCommon, *meshRenderer->GetModel());
 			planeGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
 			
 			planeGameObject->transform.Scale = glm::vec3(1.0f, 0.1f, 1.0f);

@@ -52,14 +52,6 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 
 	// 3. Duplicate individual components if they exist on the source object
 
-	// Rigidbody
-	if (auto rb = copyGameObject.GetComponent<Rigidbody>())
-	{
-		// Assuming you can read the body type from the existing component, or fallback to STATIC
-		// You might need to add a getter to your Rigidbody class like rb->GetBodyType()
-		duplicate->AddComponent<Rigidbody>(physicsWorld, rb->GetBodyType());
-	}
-
 	// Mesh Renderer
 	if (auto mesh = copyGameObject.GetComponent<MeshRenderer>())
 	{
@@ -91,6 +83,14 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 		{
 			dupSphere->Bound = sphere->Bound;
 		}
+	}
+
+	// Rigidbody
+	if (auto rb = copyGameObject.GetComponent<Rigidbody>())
+	{
+		// Assuming you can read the body type from the existing component, or fallback to STATIC
+		// You might need to add a getter to your Rigidbody class like rb->GetBodyType()
+		duplicate->AddComponent<Rigidbody>(physicsWorld, rb->GetBodyType());
 	}
 
 	// Player Controller
@@ -314,6 +314,96 @@ void Scene::Load(std::string path)
 
 						auto bounds_scale = comp_json["data"]["bounds"]["scale"];
 						sphereCollider->Bound.Scale = { bounds_scale[0], bounds_scale[1], bounds_scale[2] };
+					}
+					else if (type == "Convex Collider")
+					{
+						std::string modelPath =
+							comp_json["data"].value("model path", "");
+
+						if (modelPath.empty())
+						{
+							std::println(
+								"Warning: Convex Collider model path missing for object: {}",
+								name
+							);
+							continue;
+						}
+
+						auto model = ResourceManager::LoadModel(modelPath);
+
+						if (!model)
+						{
+							std::println(
+								"Warning: Failed to load Convex Collider model: {}",
+								modelPath
+							);
+							continue;
+						}
+
+						auto collider = gameobject->AddComponent<ConvexCollider>(
+							physicsCommon, *model
+						);
+
+						auto boundsPos = comp_json["data"]["bounds"]["position"];
+						collider->Bound.Position = {
+							boundsPos[0], boundsPos[1], boundsPos[2]
+						};
+
+						auto boundsRot = comp_json["data"]["bounds"]["rotation"];
+						collider->Bound.Rotation = {
+							boundsRot[3], boundsRot[0],
+							boundsRot[1], boundsRot[2]
+						};
+
+						auto boundsScale = comp_json["data"]["bounds"]["scale"];
+						collider->Bound.Scale = {
+							boundsScale[0], boundsScale[1], boundsScale[2]
+						};
+					}
+					else if (type == "Concave Collider")
+					{
+						std::string modelPath =
+							comp_json["data"].value("model path", "");
+
+						if (modelPath.empty())
+						{
+							std::println(
+								"Warning: Concave Collider model path missing for object: {}",
+								name
+							);
+							continue;
+						}
+
+						auto model = ResourceManager::LoadModel(modelPath);
+
+						if (!model)
+						{
+							std::println(
+								"Warning: Failed to load Concave Collider model: {}",
+								modelPath
+							);
+							continue;
+						}
+
+						auto collider = gameobject->AddComponent<ConcaveCollider>(
+							physicsCommon, *model
+						);
+
+						auto boundsPos = comp_json["data"]["bounds"]["position"];
+						collider->Bound.Position = {
+							boundsPos[0], boundsPos[1], boundsPos[2]
+						};
+
+						auto boundsRot = comp_json["data"]["bounds"]["rotation"];
+						collider->Bound.Rotation = {
+							boundsRot[3], boundsRot[0],
+							boundsRot[1], boundsRot[2]
+						};
+
+						auto boundsScale = comp_json["data"]["bounds"]["scale"];
+						collider->Bound.Scale = {
+							boundsScale[0], boundsScale[1], boundsScale[2]
+						};
 					}
 					else if (type == "Player Controller")
 					{

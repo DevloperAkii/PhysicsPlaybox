@@ -54,11 +54,17 @@ private:
 	RenderPipeline m_TrianglePipeline;
 	RenderPipeline m_SkyboxPipeline;
 
+	bool m_ShowColliders = true;
+
+
+	RenderPipeline m_ColliderLinePipeline;
+
 	Framebuffer& m_DefaultFramebuffer;
 
 	ViewportCamera m_ViewportCamera = ViewportCamera(m_DefaultFramebuffer);
 
 	std::shared_ptr<Shader> m_SkyboxShader;
+	std::shared_ptr<Shader> m_ColliderDebugShader;
 
 	std::shared_ptr<Model> m_SkyboxCube;
 

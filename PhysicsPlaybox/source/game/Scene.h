@@ -11,8 +11,12 @@
 
 #include "game/components/Rigidbody.h"
 #include "game/components/MeshRenderer.h"
+
 #include "game/components/collider/SphereCollider.h"
 #include "game/components/collider/BoxCollider.h"
+#include "game/components/collider/ConvexCollider.h"
+#include "game/components/collider/ConcaveCollider.h"
+
 #include "game/components/PlayerController.h"
 #include "game/components/PlayerCamera.h"
 
