@@ -1,6 +1,7 @@
 #include "BoxCollider.h"
+#include "game/Scene.h"
 
-BoxCollider::BoxCollider(reactphysics3d::PhysicsCommon* physicsCommon) : m_PhysicsCommon(physicsCommon)
+BoxCollider::BoxCollider()
 {
 }
 
@@ -11,7 +12,8 @@ BoxCollider::~BoxCollider()
 
 void BoxCollider::Init()
 {
-	Shape = m_PhysicsCommon->createBoxShape
+	auto scene = parent->GetAttachedScene();
+	Shape = scene->physicsCommon.createBoxShape
 	(
 		{
 			parent->transform.Scale.x * Bound.Scale.x,
@@ -26,7 +28,7 @@ void BoxCollider::Update()
 
 }
 
-void BoxCollider::Save(nlohmann::json& data)
+void BoxCollider::Save(nlohmann::ordered_json& data)
 {
 	data["type"] = "Box Collider";
 
@@ -49,6 +51,18 @@ void BoxCollider::Save(nlohmann::json& data)
 		Bound.Scale.y,
 		Bound.Scale.z 
 	};
+}
+
+void BoxCollider::Load(nlohmann::ordered_json& data)
+{
+	auto bounds_pos = data["data"]["bounds"]["position"];
+	Bound.Position = { bounds_pos[0], bounds_pos[1], bounds_pos[2] };
+
+	auto bounds_rot = data["data"]["bounds"]["rotation"];
+	Bound.Rotation = { bounds_rot[3], bounds_rot[0], bounds_rot[1], bounds_rot[2] };
+
+	auto bounds_scale = data["data"]["bounds"]["scale"];
+	Bound.Scale = { bounds_scale[0], bounds_scale[1], bounds_scale[2] };
 }
 
 void BoxCollider::ReCalculateBounds()

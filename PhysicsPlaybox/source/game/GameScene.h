@@ -44,9 +44,6 @@ public:
 	void ImGuiRender();
 	void DrawHierarchy(const GameObject& gameobject, int index);
 private:
-	reactphysics3d::PhysicsCommon m_PhysicsCommon;
-	reactphysics3d::PhysicsWorld* m_PhysicsWorld = nullptr;
-	reactphysics3d::PhysicsWorld::WorldSettings m_Settings;
 	Renderer& m_Renderer;
 
 	int m_SelectedGameobject = 0;

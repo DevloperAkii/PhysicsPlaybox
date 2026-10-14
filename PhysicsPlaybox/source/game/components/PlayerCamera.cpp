@@ -62,9 +62,15 @@ void PlayerCamera::PhysicsUpdate()
 
 }
 
-void PlayerCamera::Save(nlohmann::json& data)
+
+void PlayerCamera::Save(nlohmann::ordered_json& data)
 {
     data["type"] = "Player Camera";
+}
+
+void PlayerCamera::Load(nlohmann::ordered_json& data)
+{
+
 }
 
 glm::mat4 PlayerCamera::GetViewMatrix()

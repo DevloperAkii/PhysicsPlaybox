@@ -39,6 +39,7 @@ public:
 	void Update();
 	void PhysicsUpdate();
 	void Save(nlohmann::ordered_json& data);
+	void Load(nlohmann::ordered_json& obj_json);
 	std::vector<std::shared_ptr<Component>>& GetComponents();
 	Scene* GetAttachedScene();
 public:

@@ -30,14 +30,7 @@ m_ColliderLinePipeline
 		RenderPipeline::PolygonType::LINES
 )
 {
-	m_Settings.defaultVelocitySolverNbIterations = 8;
-	m_Settings.isSleepingEnabled = true;
-	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
-	m_PhysicsWorld = m_PhysicsCommon.createPhysicsWorld(m_Settings);
-
-	m_GameScene.renderer		 = &m_Renderer;
-	m_GameScene.physicsWorld  = m_PhysicsWorld;
-	m_GameScene.physicsCommon = &m_PhysicsCommon;
+	m_GameScene.renderer = &renderer;
 
 	//Shader
 	m_SkyboxShader = ResourceManager::LoadShader(RESOURCE_PATH"shaders/SkyboxShader.glsl");
@@ -119,8 +112,7 @@ void GameScene::Update(float deltaTime)
 void GameScene::PhysicsUpdate(float timeStep)
 {
 	if(m_Play)
-		m_PhysicsWorld->update(timeStep);
-		m_GameScene.PhysicsUpdate();
+		m_GameScene.PhysicsUpdate(timeStep);
 }
 
 void GameScene::Render(Renderer& renderer)
@@ -136,7 +128,7 @@ void GameScene::Render(Renderer& renderer)
 	renderer.SetPipeline(m_TrianglePipeline);
 	renderer.NewFrame(m_ViewportCamera);
 
-	m_GameScene.Update();
+	m_GameScene.Render();
 
 	renderer.EndFrame(); // Processes and renders the opaque object queue
 
@@ -192,9 +184,13 @@ void GameScene::ImGuiRender()
 		{
 			std::shared_ptr<GameObject> planeGameObject = m_GameScene.CreateGameObject("Plane");
 
-			auto meshRenderer = planeGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Plane.obj", RESOURCE_PATH"shaders/ColorShader.glsl");
-			planeGameObject->AddComponent<ConcaveCollider>(&m_PhysicsCommon, *meshRenderer->GetModel());
-			planeGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
+			auto meshRenderer = planeGameObject->AddComponent<MeshRenderer>();
+
+			meshRenderer->SetModel(RESOURCE_PATH"models/Plane.obj");
+			meshRenderer->SetShader(RESOURCE_PATH"shaders/ColorShader.glsl");
+
+			planeGameObject->AddComponent<ConcaveCollider>()->SetModel(meshRenderer->GetModel().get());
+			planeGameObject->AddComponent<Rigidbody>()->SetBodyType(reactphysics3d::BodyType::STATIC);
 			
 			planeGameObject->transform.Scale = glm::vec3(1.0f, 0.1f, 1.0f);
 
@@ -209,9 +205,13 @@ void GameScene::ImGuiRender()
 		{
 			std::shared_ptr<GameObject> boxGameObject = m_GameScene.CreateGameObject("Box");
 
-			boxGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Box/Box.obj", RESOURCE_PATH"shaders/TextureShader.glsl");
-			boxGameObject->AddComponent<BoxCollider>(&m_PhysicsCommon);
-			boxGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
+			auto meshRenderer = boxGameObject->AddComponent<MeshRenderer>();
+
+			meshRenderer->SetModel(RESOURCE_PATH"models/Box/Box.obj");
+			meshRenderer->SetShader(RESOURCE_PATH"shaders/TextureShader.glsl");
+
+			boxGameObject->AddComponent<BoxCollider>();
+			boxGameObject->AddComponent<Rigidbody>()->SetBodyType(reactphysics3d::BodyType::DYNAMIC);
 			boxGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			boxGameObject->Init();
@@ -221,9 +221,13 @@ void GameScene::ImGuiRender()
 		{
 			std::shared_ptr<GameObject> boxGameObject = m_GameScene.CreateGameObject("Box");
 
-			boxGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Box/Box.obj", RESOURCE_PATH"shaders/TextureShader.glsl");
-			boxGameObject->AddComponent<BoxCollider>(&m_PhysicsCommon);
-			boxGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::STATIC);
+			auto meshRenderer = boxGameObject->AddComponent<MeshRenderer>();
+
+			meshRenderer->SetModel(RESOURCE_PATH"models/Box/Box.obj");
+			meshRenderer->SetShader(RESOURCE_PATH"shaders/TextureShader.glsl");
+
+			boxGameObject->AddComponent<BoxCollider>();
+			boxGameObject->AddComponent<Rigidbody>()->SetBodyType(reactphysics3d::BodyType::STATIC);
 			boxGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			boxGameObject->Init();
@@ -233,9 +237,14 @@ void GameScene::ImGuiRender()
 		{
 			std::shared_ptr<GameObject> sphereGameObject = m_GameScene.CreateGameObject("Ball");
 
-			auto meshRenderer = sphereGameObject->AddComponent<MeshRenderer>(m_Renderer, RESOURCE_PATH"models/Ball.obj", RESOURCE_PATH"shaders/ColorShader.glsl");
-			sphereGameObject->AddComponent<SphereCollider>(&m_PhysicsCommon);
-			sphereGameObject->AddComponent<Rigidbody>(m_PhysicsWorld, reactphysics3d::BodyType::DYNAMIC);
+			auto meshRenderer = sphereGameObject->AddComponent<MeshRenderer>();
+
+			meshRenderer->SetModel(RESOURCE_PATH"models/Ball.obj");
+			meshRenderer->SetShader(RESOURCE_PATH"shaders/ColorShader.glsl");
+
+			sphereGameObject->AddComponent<SphereCollider>();
+			sphereGameObject->AddComponent<Rigidbody>()->SetBodyType(reactphysics3d::BodyType::DYNAMIC);
+
 			sphereGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			sphereGameObject->Init();

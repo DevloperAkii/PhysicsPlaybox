@@ -1,9 +1,9 @@
 #include "Rigidbody.h"
+#include "game/Scene.h"
 
 #include <print>
 
-Rigidbody::Rigidbody(reactphysics3d::PhysicsWorld* physicsWorld, reactphysics3d::BodyType bodyType) 
-	: m_PhysicsWorld(physicsWorld), m_BodyType(bodyType)
+Rigidbody::Rigidbody() 
 {
 }
 
@@ -13,6 +13,9 @@ Rigidbody::~Rigidbody()
 
 void Rigidbody::Init()
 {
+	auto scene = parent->GetAttachedScene();
+	auto physicsWorld = scene->physicsWorld;
+
 	reactphysics3d::Vector3 pos =
 	{
 		parent->transform.Position.x,
@@ -29,7 +32,7 @@ void Rigidbody::Init()
 	};
 
 	reactphysics3d::Transform transform(pos, rot);
-	m_Rigidbody = m_PhysicsWorld->createRigidBody(transform);
+	m_Rigidbody = physicsWorld->createRigidBody(transform);
 
 	m_Rigidbody->setType(m_BodyType);
 
@@ -128,7 +131,7 @@ void Rigidbody::SetGravity(bool gravity)
 	m_Rigidbody->enableGravity(gravity);
 }
 
-void Rigidbody::Save(nlohmann::json& data)
+void Rigidbody::Save(nlohmann::ordered_json& data)
 {
 	data["type"] = "Rigidbody";
 
@@ -145,5 +148,17 @@ void Rigidbody::Save(nlohmann::json& data)
 		break;
 	}
 
+}
+
+void Rigidbody::Load(nlohmann::ordered_json& data)
+{
+	std::string bodytype = data["data"].value("body_type", "Static");
+	rp3d::BodyType rb_enum_type = rp3d::BodyType::STATIC; // Renamed to avoid collision
+
+	if (bodytype == "Static")	 rb_enum_type = rp3d::BodyType::STATIC;
+	if (bodytype == "Kinematic")  rb_enum_type = rp3d::BodyType::KINEMATIC;
+	if (bodytype == "Dynamic")	 rb_enum_type = rp3d::BodyType::DYNAMIC;
+
+	m_BodyType = rb_enum_type;
 }
 

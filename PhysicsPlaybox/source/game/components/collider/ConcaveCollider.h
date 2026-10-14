@@ -8,24 +8,22 @@
 class ConcaveCollider : public Collider
 {
 public:
-    ConcaveCollider(
-        rp3d::PhysicsCommon* physicsCommon,
-        Model& model
-    );
-
+    ConcaveCollider();
     ~ConcaveCollider() override = default;
 
-    void Init() override;
-    void Update() override;
-    void Save(nlohmann::json& data) override;
-    void ReCalculateBounds() override;
-    Model& GetModel() {
-        return m_Model;
-    }
+    void SetModel(Model* model);
+
+    virtual void Init() override;
+    virtual void Update() override;
+    virtual void Save(nlohmann::ordered_json& data) override;
+    virtual void Load(nlohmann::ordered_json& data) override;
+
+    virtual void ReCalculateBounds() override;
+
+    inline Model& GetModel() {return *m_Model;}
 
 private:
-    rp3d::PhysicsCommon* m_PhysicsCommon = nullptr;
-    Model& m_Model;
+    Model* m_Model = nullptr;
 
     rp3d::TriangleMesh* m_TriangleMesh = nullptr;
 };

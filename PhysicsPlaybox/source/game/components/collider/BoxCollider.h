@@ -6,13 +6,12 @@
 class BoxCollider : public Collider
 {
 public:
-	BoxCollider(reactphysics3d::PhysicsCommon* physicsCommon);
+	BoxCollider();
 	~BoxCollider();
 
 	virtual void Init() override;
 	virtual void Update() override; 
-	virtual void Save(nlohmann::json& data) override;
+	virtual void Save(nlohmann::ordered_json& data) override;
+	virtual void Load(nlohmann::ordered_json& data) override;
 	virtual void ReCalculateBounds() override;
-private:
-	reactphysics3d::PhysicsCommon* m_PhysicsCommon;
 };

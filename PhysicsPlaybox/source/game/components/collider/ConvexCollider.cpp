@@ -1,16 +1,18 @@
 #include "ConvexCollider.h"
+#include "core/ResourceManager.h"
+#include "game/Scene.h"
 
 #include <cmath>
 #include <print>
 #include <vector>
 
-ConvexCollider::ConvexCollider(
-    rp3d::PhysicsCommon* physicsCommon,
-    Model& model
-)
-    : m_PhysicsCommon(physicsCommon),
-    m_Model(model)
+ConvexCollider::ConvexCollider()
 {
+}
+
+void ConvexCollider::SetModel(Model* model)
+{
+    m_Model = model;
 }
 
 void ConvexCollider::Init()
@@ -18,13 +20,9 @@ void ConvexCollider::Init()
     if (Shape != nullptr)
         return;
 
-    if (m_PhysicsCommon == nullptr)
-    {
-        std::println("ConvexCollider: PhysicsCommon is null");
-        return;
-    }
+    auto scene = parent->GetAttachedScene();
 
-    const auto sourceVertices = m_Model.GetVertices();
+    const auto sourceVertices = m_Model->GetVertices();
 
     std::vector<glm::vec3> positions;
     positions.reserve(sourceVertices.size());
@@ -79,7 +77,7 @@ void ConvexCollider::Init()
     std::vector<rp3d::Message> messages;
 
     m_ConvexMesh =
-        m_PhysicsCommon->createConvexMesh(vertexArray, messages);
+        scene->physicsCommon.createConvexMesh(vertexArray, messages);
 
     for (const auto& message : messages)
         std::println("ConvexCollider: {}", message.text);
@@ -104,7 +102,7 @@ void ConvexCollider::Init()
         return;
     }
 
-    Shape = m_PhysicsCommon->createConvexMeshShape(
+    Shape = scene->physicsCommon.createConvexMeshShape(
         m_ConvexMesh,
         rp3d::Vector3(scale.x, scale.y, scale.z)
     );
@@ -117,11 +115,11 @@ void ConvexCollider::Update()
 {
 }
 
-void ConvexCollider::Save(nlohmann::json& data)
+void ConvexCollider::Save(nlohmann::ordered_json& data)
 {
     data["name"] = "Convex Collider";
 
-    data["data"]["model path"] = m_Model.m_Path.c_str();
+    data["data"]["model path"] = m_Model->m_Path.c_str();
 
     data["data"]["bounds"]["position"] = {
         Bound.Position.x,
@@ -142,6 +140,47 @@ void ConvexCollider::Save(nlohmann::json& data)
         Bound.Scale.z
     };
 }
+
+void ConvexCollider::Load(nlohmann::ordered_json& data)
+{
+    std::string modelPath =
+        data["data"].value("model path", "");
+
+    if (modelPath.empty())
+    {
+        std::println(
+            "Warning: Convex Collider model path missing for object: {}",
+            parent->name
+        );
+    }
+
+    m_Model = ResourceManager::LoadModel(modelPath).get();
+
+    if (!m_Model)
+    {
+        std::println(
+            "Warning: Failed to load Convex Collider model: {}",
+            modelPath
+        );
+    }
+
+    auto boundsPos = data["data"]["bounds"]["position"];
+    Bound.Position = {
+        boundsPos[0], boundsPos[1], boundsPos[2]
+    };
+
+    auto boundsRot = data["data"]["bounds"]["rotation"];
+    Bound.Rotation = {
+        boundsRot[3], boundsRot[0],
+        boundsRot[1], boundsRot[2]
+    };
+
+    auto boundsScale = data["data"]["bounds"]["scale"];
+    Bound.Scale = {
+        boundsScale[0], boundsScale[1], boundsScale[2]
+    };
+}
+
 void ConvexCollider::ReCalculateBounds()
 {
     auto* shape = dynamic_cast<rp3d::ConvexMeshShape*>(Shape);

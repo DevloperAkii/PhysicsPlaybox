@@ -13,7 +13,8 @@ public:
 	virtual void Init() override;
 	virtual void Update() override;
 	virtual void PhysicsUpdate() override;
-	virtual void Save(nlohmann::json& data) override;
+	virtual void Save(nlohmann::ordered_json& data) override;
+	virtual void Load(nlohmann::ordered_json& data) override;
 
 	glm::mat4 GetViewMatrix();
 private:

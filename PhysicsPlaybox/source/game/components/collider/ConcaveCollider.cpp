@@ -1,4 +1,6 @@
 #include "ConcaveCollider.h"
+#include "game/Scene.h"
+#include "core/ResourceManager.h"
 
 #include <cmath>
 #include <cstdint>
@@ -6,13 +8,13 @@
 #include <print>
 #include <vector>
 
-ConcaveCollider::ConcaveCollider(
-    rp3d::PhysicsCommon* physicsCommon,
-    Model& model
-)
-    : m_PhysicsCommon(physicsCommon),
-    m_Model(model)
+ConcaveCollider::ConcaveCollider()
 {
+}
+
+void ConcaveCollider::SetModel(Model* model)
+{
+    m_Model = model;
 }
 
 void ConcaveCollider::Init()
@@ -20,9 +22,11 @@ void ConcaveCollider::Init()
     if (Shape != nullptr)
         return;
 
-    if (m_PhysicsCommon == nullptr || parent == nullptr)
+    auto scene = parent->GetAttachedScene();
+
+    if (parent == nullptr)
     {
-        std::println("ConcaveCollider: Missing PhysicsCommon or parent");
+        std::println("ConcaveCollider: Missing parent");
         return;
     }
 
@@ -31,7 +35,7 @@ void ConcaveCollider::Init()
 
     uint64_t vertexOffset = 0;
 
-    for (const auto& mesh : m_Model.Meshes)
+    for (const auto& mesh : m_Model->Meshes)
     {
         if (mesh.Indices.empty())
             continue;
@@ -113,7 +117,7 @@ void ConcaveCollider::Init()
     std::vector<rp3d::Message> messages;
 
     m_TriangleMesh =
-        m_PhysicsCommon->createTriangleMesh(vertexArray, messages);
+        scene->physicsCommon.createTriangleMesh(vertexArray, messages);
 
     for (const auto& message : messages)
         std::println("ConcaveCollider: {}", message.text);
@@ -138,7 +142,7 @@ void ConcaveCollider::Init()
         return;
     }
 
-    Shape = m_PhysicsCommon->createConcaveMeshShape(
+    Shape = scene->physicsCommon.createConcaveMeshShape(
         m_TriangleMesh,
         rp3d::Vector3(scale.x, scale.y, scale.z)
     );
@@ -151,11 +155,11 @@ void ConcaveCollider::Update()
 {
 }
 
-void ConcaveCollider::Save(nlohmann::json& data)
+void ConcaveCollider::Save(nlohmann::ordered_json& data)
 {
     data["name"] = "Concave Collider";
 
-    data["data"]["model path"] = m_Model.m_Path.c_str();
+    data["data"]["model path"] = m_Model->m_Path.c_str();
 
     data["data"]["bounds"]["position"] = {
         Bound.Position.x,
@@ -174,6 +178,46 @@ void ConcaveCollider::Save(nlohmann::json& data)
         Bound.Scale.x,
         Bound.Scale.y,
         Bound.Scale.z
+    };
+}
+
+void ConcaveCollider::Load(nlohmann::ordered_json& data)
+{
+    std::string modelPath =
+        data["data"].value("model path", "");
+
+    if (modelPath.empty())
+    {
+        std::println(
+            "Warning: Concave Collider model path missing for object: {}",
+            parent->name
+        );
+    }
+
+    m_Model = ResourceManager::LoadModel(modelPath).get();
+
+    if (!m_Model)
+    {
+        std::println(
+            "Warning: Failed to load Concave Collider model: {}",
+            modelPath
+        );
+    }
+
+    auto boundsPos = data["data"]["bounds"]["position"];
+    Bound.Position = {
+        boundsPos[0], boundsPos[1], boundsPos[2]
+    };
+
+    auto boundsRot = data["data"]["bounds"]["rotation"];
+    Bound.Rotation = {
+        boundsRot[3], boundsRot[0],
+        boundsRot[1], boundsRot[2]
+    };
+
+    auto boundsScale = data["data"]["bounds"]["scale"];
+    Bound.Scale = {
+        boundsScale[0], boundsScale[1], boundsScale[2]
     };
 }
 

@@ -49,7 +49,11 @@ void PlayerController::PhysicsUpdate()
 	m_Rigidbody->applyWorldTorque(rp3d::Vector3(playerDirection.z, 0.0f, -playerDirection.x));
 }
 
-void PlayerController::Save(nlohmann::json& data)
+void PlayerController::Save(nlohmann::ordered_json& data)
 {
 	data["type"] = "Player Controller";
+}
+
+void PlayerController::Load(nlohmann::ordered_json& data)
+{
 }

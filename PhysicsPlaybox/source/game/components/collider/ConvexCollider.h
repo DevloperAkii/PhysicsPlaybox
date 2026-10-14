@@ -8,23 +8,19 @@
 class ConvexCollider : public Collider
 {
 public:
-    ConvexCollider(
-        rp3d::PhysicsCommon* physicsCommon,
-        Model& model
-    );
-
+    ConvexCollider();
     ~ConvexCollider() override = default;
+
+    void SetModel(Model* model);
 
     void Init() override;
     void Update() override;
-    void Save(nlohmann::json& data) override;
+    void Save(nlohmann::ordered_json& data) override;
+    void Load(nlohmann::ordered_json& data) override;
     void ReCalculateBounds() override;
-    Model& GetModel() {
-        return m_Model;
-    }
+    Model& GetModel() {return *m_Model;}
 private:
-    rp3d::PhysicsCommon* m_PhysicsCommon = nullptr;
-    Model& m_Model;
+    Model* m_Model;
 
     rp3d::ConvexMesh* m_ConvexMesh = nullptr;
 };

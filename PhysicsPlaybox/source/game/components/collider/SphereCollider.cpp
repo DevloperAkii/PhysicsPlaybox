@@ -1,6 +1,7 @@
 #include "SphereCollider.h"
+#include "game/Scene.h"
 
-SphereCollider::SphereCollider(reactphysics3d::PhysicsCommon* physicsCommon) : m_PhysicsCommon(physicsCommon)
+SphereCollider::SphereCollider()
 {
 
 }
@@ -12,13 +13,14 @@ SphereCollider::~SphereCollider()
 
 void SphereCollider::Init()
 {
+	auto scene = parent->GetAttachedScene();
 	float radius = (
 		(parent->transform.Scale.x * Bound.Scale.x) +
 		(parent->transform.Scale.y * Bound.Scale.y) +
 		(parent->transform.Scale.z * Bound.Scale.z)
 	);
 	radius /= 3.0f;
-	Shape = m_PhysicsCommon->createSphereShape(radius);
+	Shape = scene->physicsCommon.createSphereShape(radius);
 }
 
 void SphereCollider::Update()
@@ -26,7 +28,7 @@ void SphereCollider::Update()
 
 }
 
-void SphereCollider::Save(nlohmann::json& data)
+void SphereCollider::Save(nlohmann::ordered_json& data)
 {
 	data["type"] = "Sphere Collider";
 
@@ -49,6 +51,17 @@ void SphereCollider::Save(nlohmann::json& data)
 		Bound.Scale.y,
 		Bound.Scale.z
 	};
+}
+void SphereCollider::Load(nlohmann::ordered_json& data)
+{
+	auto bounds_pos = data["data"]["bounds"]["position"];
+	Bound.Position = { bounds_pos[0], bounds_pos[1], bounds_pos[2] };
+
+	auto bounds_rot = data["data"]["bounds"]["rotation"];
+	Bound.Rotation = { bounds_rot[3], bounds_rot[0], bounds_rot[1], bounds_rot[2] };
+
+	auto bounds_scale = data["data"]["bounds"]["scale"];
+	Bound.Scale = { bounds_scale[0], bounds_scale[1], bounds_scale[2] };
 }
 void SphereCollider::ReCalculateBounds()
 {

@@ -28,24 +28,31 @@ public:
 
 	std::shared_ptr<GameObject> CreateGameObject(std::string const& name);
 	std::shared_ptr<GameObject> DuplicateGameObject(GameObject& copyGameObject);
+
 	void DeleteGameObject(std::string const& name);
 	void DeleteGameObject(int index);
+
 	std::shared_ptr<GameObject> GetGameObjectByName(std::string const& name);
 
 	void Init();
 	void Update();
-	void PhysicsUpdate();
+	void Render();
+	void PhysicsUpdate(float timeStep);
+
 	void Save(std::string path);
 	void Load(std::string path);
+
 	inline std::vector<std::shared_ptr<GameObject>>& GetAllGameObjects() {return m_GameObjects;}
 public:
+	friend class Rigidbody;
+
 	Renderer* renderer;
 
-	rp3d::PhysicsWorld* physicsWorld;
-	rp3d::PhysicsCommon* physicsCommon;
+	reactphysics3d::PhysicsCommon physicsCommon;
+	reactphysics3d::PhysicsWorld* physicsWorld = nullptr;
 private:
 	std::vector<std::shared_ptr<GameObject>> m_GameObjects;
-
-
 	std::string m_Path;
+
+	reactphysics3d::PhysicsWorld::WorldSettings m_Settings;
 };

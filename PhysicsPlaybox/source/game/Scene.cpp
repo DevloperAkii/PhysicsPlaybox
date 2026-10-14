@@ -6,6 +6,10 @@
 
 Scene::Scene() 
 {
+	m_Settings.defaultVelocitySolverNbIterations = 8;
+	m_Settings.isSleepingEnabled = true;
+	m_Settings.gravity = reactphysics3d::Vector3(0, -9.81, 0);
+	physicsWorld = physicsCommon.createPhysicsWorld(m_Settings);
 
 }
 Scene::~Scene() 
@@ -59,7 +63,10 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 		std::string modelPath = mesh->GetModelPath();
 		std::string shaderPath = mesh->GetShaderPath();
 
-		duplicate->AddComponent<MeshRenderer>(*renderer, modelPath, shaderPath);
+		auto meshRenderer = duplicate->AddComponent<MeshRenderer>();
+
+		meshRenderer->SetModel(modelPath);
+		meshRenderer->SetShader(shaderPath);
 
 		// Note: If you have modified custom uniforms at runtime, you would also 
 		// need to iterate and re-upload them here, similar to your Load logic.
@@ -68,7 +75,7 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 	// Box Collider
 	if (auto box = copyGameObject.GetComponent<BoxCollider>())
 	{
-		duplicate->AddComponent<BoxCollider>(physicsCommon);
+		duplicate->AddComponent<BoxCollider>();
 		if (auto dupBox = duplicate->GetComponent<BoxCollider>())
 		{
 			dupBox->Bound = box->Bound;
@@ -78,7 +85,7 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 	// Sphere Collider
 	if (auto sphere = copyGameObject.GetComponent<SphereCollider>())
 	{
-		duplicate->AddComponent<SphereCollider>(physicsCommon);
+		duplicate->AddComponent<SphereCollider>();
 		if (auto dupSphere = duplicate->GetComponent<SphereCollider>())
 		{
 			dupSphere->Bound = sphere->Bound;
@@ -87,16 +94,17 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 
 	if (auto convex = copyGameObject.GetComponent<ConvexCollider>())
 	{
-		duplicate->AddComponent<ConvexCollider>(physicsCommon, convex->GetModel());
+		duplicate->AddComponent<ConvexCollider>()->SetModel(&convex->GetModel());
 		if (auto dupConvex = duplicate->GetComponent<ConvexCollider>())
 		{
 			dupConvex->Bound = convex->Bound;
+
 		}
 	}
 
 	if (auto concave = copyGameObject.GetComponent<ConcaveCollider>())
 	{
-		duplicate->AddComponent<ConcaveCollider>(physicsCommon, concave->GetModel());
+		duplicate->AddComponent<ConcaveCollider>()->SetModel(&concave->GetModel());
 		if (auto dupConcave = duplicate->GetComponent<ConcaveCollider>())
 		{
 			dupConcave->Bound = concave->Bound;
@@ -108,7 +116,7 @@ std::shared_ptr<GameObject> Scene::DuplicateGameObject(GameObject& copyGameObjec
 	{
 		// Assuming you can read the body type from the existing component, or fallback to STATIC
 		// You might need to add a getter to your Rigidbody class like rb->GetBodyType()
-		duplicate->AddComponent<Rigidbody>(physicsWorld, rb->GetBodyType());
+		duplicate->AddComponent<Rigidbody>()->SetBodyType(rb->GetBodyType());
 	}
 
 	// Player Controller
@@ -165,8 +173,20 @@ void Scene::Update()
 	for (auto gameobject : m_GameObjects) gameobject->Update();
 }
 
-void Scene::PhysicsUpdate()
+void Scene::Render()
 {
+	for (auto gameobject : m_GameObjects) 
+	{
+		if (auto meshRenderer = gameobject->GetComponent<MeshRenderer>()) 
+		{
+			meshRenderer->Render();
+		}
+	}
+}
+
+void Scene::PhysicsUpdate(float timeStep)
+{
+	physicsWorld->update(timeStep);
 	for (auto gameobject : m_GameObjects) gameobject->PhysicsUpdate();
 }
 
@@ -206,234 +226,13 @@ void Scene::Load(std::string path)
 	m_GameObjects.clear();
 
 	if (!root_data.contains("GameObjects")) return;
-	for (const auto& obj_json : root_data["GameObjects"])
+	for (auto& obj_json : root_data["GameObjects"])
 	{
 		// 1. Recreate the bare GameObject shell
 		std::string name = obj_json["name"];
 		auto gameobject = CreateGameObject(name);
 
-		// 2. Re-hydrate the transform data fields
-		auto pos = obj_json["transform"]["position"];
-		gameobject->transform.Position = { pos[0], pos[1], pos[2] };
-
-		auto rot = obj_json["transform"]["rotation"];
-		gameobject->transform.Rotation = { rot[3], rot[0], rot[1], rot[2] };
-
-		auto sca = obj_json["transform"]["scale"];
-		gameobject->transform.Scale = { sca[0], sca[1], sca[2] };
-
-		// 3. Reconstruct the components array
-		if (obj_json.contains("components"))
-		{
-			for (const auto& comp_json : obj_json["components"])
-			{
-				// Read structural identities
-				if (comp_json.contains("type") || comp_json.contains("name"))
-				{
-					std::string type = comp_json.value("type", comp_json.value("name", ""));
-
-					// STEP 1 & 2 COMBINED FOR EACH TYPE:
-					if (type == "Rigidbody")
-					{
-						std::string bodytype = comp_json["data"].value("body_type", "Static");
-						rp3d::BodyType rb_enum_type = rp3d::BodyType::STATIC; // Renamed to avoid collision
-
-						if (bodytype == "Static")	 rb_enum_type = rp3d::BodyType::STATIC;
-						if (bodytype == "Kinematic")  rb_enum_type = rp3d::BodyType::KINEMATIC;
-						if (bodytype == "Dynamic")	 rb_enum_type = rp3d::BodyType::DYNAMIC;
-
-						gameobject->AddComponent<Rigidbody>(physicsWorld, rb_enum_type);
-					}
-					else if (type == "Mesh Renderer")
-					{
-						// Extract constructor dependency identifiers first!
-						std::string model_name = comp_json["data"].value("model path", "");
-						std::string shader_name = comp_json["data"].value("shader path", "");
-
-						// Sanity check log so you can track issues without crashing
-						if (model_name.empty() || shader_name.empty()) {
-							std::println("Warning: Mesh Renderer paths are missing in JSON for object: {}", name);
-						}
-						auto model = ResourceManager::LoadModel(model_name);
-
-						if (comp_json["data"].contains("unifroms"))
-						{
-							for (const auto& uniform_json : comp_json["data"]["unifroms"])
-							{
-								std::string name = uniform_json["name"];
-								std::string uniformTypeName = uniform_json["type"];
-
-								UniformType uniformType = UniformData::GetTypeByString(uniformTypeName);
-								auto value_data = uniform_json["value"];
-
-								UniformValue value;
-
-								if (uniformTypeName == "Int")
-								{
-									value = (int)value_data[0];
-								}
-								else if (uniformTypeName == "Float")
-								{
-									value = (float)value_data[0];
-								}
-								else if (uniformTypeName == "Vec2")
-								{
-									value = glm::vec2(value_data[0], value_data[1]);
-								}
-								else if (uniformTypeName == "Vec3")
-								{
-									value = glm::vec3(value_data[0], value_data[1], value_data[2]);
-								}
-								else if (uniformTypeName == "Vec4")
-								{
-									value = glm::vec4(value_data[0], value_data[1], value_data[2], value_data[3]);
-								}
-								else if (uniformTypeName == "Mat4")
-								{
-									value = glm::mat4
-									(
-										(float)value_data[0], (float)value_data[1], (float)value_data[2], (float)value_data[3],
-										(float)value_data[4], (float)value_data[5], (float)value_data[6], (float)value_data[7],
-										(float)value_data[8], (float)value_data[9], (float)value_data[10], (float)value_data[11],
-										(float)value_data[12], (float)value_data[13], (float)value_data[14], (float)value_data[15]
-									);
-								}
-								model->UploadUniform({ uniformType, name, value });
-							}
-						}
-
-						// Inject into constructor safely!
-						gameobject->AddComponent<MeshRenderer>(*renderer, model_name, shader_name);
-					}
-					else if (type == "Box Collider")
-					{
-						gameobject->AddComponent<BoxCollider>(physicsCommon);
-						auto boxCollider = gameobject->GetComponent<BoxCollider>();
-
-						auto bounds_pos = comp_json["data"]["bounds"]["position"];
-						boxCollider->Bound.Position = { bounds_pos[0], bounds_pos[1], bounds_pos[2] };
-
-						auto bounds_rot = comp_json["data"]["bounds"]["rotation"];
-						boxCollider->Bound.Rotation = { bounds_rot[3], bounds_rot[0], bounds_rot[1], bounds_rot[2] };
-
-						auto bounds_scale = comp_json["data"]["bounds"]["scale"];
-						boxCollider->Bound.Scale = { bounds_scale[0], bounds_scale[1], bounds_scale[2] };
-					}
-					else if (type == "Sphere Collider")
-					{
-						gameobject->AddComponent<SphereCollider>(physicsCommon);
-						auto sphereCollider = gameobject->GetComponent<SphereCollider>();
-
-						auto bounds_pos = comp_json["data"]["bounds"]["position"];
-						sphereCollider->Bound.Position = { bounds_pos[0], bounds_pos[1], bounds_pos[2] };
-
-						auto bounds_rot = comp_json["data"]["bounds"]["rotation"];
-						sphereCollider->Bound.Rotation = { bounds_rot[3], bounds_rot[0], bounds_rot[1], bounds_rot[2] };
-
-						auto bounds_scale = comp_json["data"]["bounds"]["scale"];
-						sphereCollider->Bound.Scale = { bounds_scale[0], bounds_scale[1], bounds_scale[2] };
-					}
-					else if (type == "Convex Collider")
-					{
-						std::string modelPath =
-							comp_json["data"].value("model path", "");
-
-						if (modelPath.empty())
-						{
-							std::println(
-								"Warning: Convex Collider model path missing for object: {}",
-								name
-							);
-							continue;
-						}
-
-						auto model = ResourceManager::LoadModel(modelPath);
-
-						if (!model)
-						{
-							std::println(
-								"Warning: Failed to load Convex Collider model: {}",
-								modelPath
-							);
-							continue;
-						}
-
-						auto collider = gameobject->AddComponent<ConvexCollider>(
-							physicsCommon, *model
-						);
-
-						auto boundsPos = comp_json["data"]["bounds"]["position"];
-						collider->Bound.Position = {
-							boundsPos[0], boundsPos[1], boundsPos[2]
-						};
-
-						auto boundsRot = comp_json["data"]["bounds"]["rotation"];
-						collider->Bound.Rotation = {
-							boundsRot[3], boundsRot[0],
-							boundsRot[1], boundsRot[2]
-						};
-
-						auto boundsScale = comp_json["data"]["bounds"]["scale"];
-						collider->Bound.Scale = {
-							boundsScale[0], boundsScale[1], boundsScale[2]
-						};
-					}
-					else if (type == "Concave Collider")
-					{
-						std::string modelPath =
-							comp_json["data"].value("model path", "");
-
-						if (modelPath.empty())
-						{
-							std::println(
-								"Warning: Concave Collider model path missing for object: {}",
-								name
-							);
-							continue;
-						}
-
-						auto model = ResourceManager::LoadModel(modelPath);
-
-						if (!model)
-						{
-							std::println(
-								"Warning: Failed to load Concave Collider model: {}",
-								modelPath
-							);
-							continue;
-						}
-
-						auto collider = gameobject->AddComponent<ConcaveCollider>(
-							physicsCommon, *model
-						);
-
-						auto boundsPos = comp_json["data"]["bounds"]["position"];
-						collider->Bound.Position = {
-							boundsPos[0], boundsPos[1], boundsPos[2]
-						};
-
-						auto boundsRot = comp_json["data"]["bounds"]["rotation"];
-						collider->Bound.Rotation = {
-							boundsRot[3], boundsRot[0],
-							boundsRot[1], boundsRot[2]
-						};
-
-						auto boundsScale = comp_json["data"]["bounds"]["scale"];
-						collider->Bound.Scale = {
-							boundsScale[0], boundsScale[1], boundsScale[2]
-						};
-					}
-					else if (type == "Player Controller")
-					{
-						gameobject->AddComponent<PlayerController>();
-					}
-					else if (type == "Player Camera")
-					{
-						gameobject->AddComponent<PlayerCamera>();
-					}
-				}
-			}
-		}
+		gameobject->Load(obj_json);
 	}
 	std::println("--------------------------------Scene Loaded--------------------------------");
 }

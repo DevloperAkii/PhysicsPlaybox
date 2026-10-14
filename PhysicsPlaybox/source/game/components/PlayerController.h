@@ -17,7 +17,9 @@ public:
 	virtual void Init() override;
 	virtual void Update() override;
 	virtual void PhysicsUpdate() override;
-	virtual void Save(nlohmann::json& data) override;
+
+	virtual void Save(nlohmann::ordered_json& data) override;
+	virtual void Load(nlohmann::ordered_json& data) override;
 private:
 	rp3d::RigidBody* m_Rigidbody = nullptr;
 	glm::vec2 m_KeyboardInput = glm::vec3(0.0f);
