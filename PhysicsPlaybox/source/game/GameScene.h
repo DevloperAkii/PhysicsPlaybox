@@ -66,6 +66,8 @@ private:
 	std::shared_ptr<Model> m_SkyboxCube;
 
 	Scene m_GameScene;
+	Scene m_TestScene;
+	Scene* m_CurrentScene = &m_GameScene;
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;

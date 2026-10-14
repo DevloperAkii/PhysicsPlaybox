@@ -30,7 +30,6 @@ m_ColliderLinePipeline
 		RenderPipeline::PolygonType::LINES
 )
 {
-	m_GameScene.renderer = &renderer;
 
 	//Shader
 	m_SkyboxShader = ResourceManager::LoadShader(RESOURCE_PATH"shaders/SkyboxShader.glsl");
@@ -45,9 +44,14 @@ m_ColliderLinePipeline
 	m_GlobalCameraUniform.Setup(sizeof(CameraUniformBlock));
 	m_GlobalLightUniform.Setup(sizeof(DirectionalLight));
 
+	m_GameScene.renderer = &renderer;
+	m_TestScene.renderer = &renderer;
+
 	m_GameScene.Load(RESOURCE_PATH"scenes/GameScene.scene");
+	m_TestScene.Load(RESOURCE_PATH"scenes/TestScene.scene");
 
 	m_GameScene.Init();
+	m_TestScene.Init();
 }
 
 GameScene::~GameScene()
@@ -57,32 +61,43 @@ GameScene::~GameScene()
 
 void GameScene::Update(float deltaTime)
 {
-	m_GameScene.Update();
+	if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_1)) {
+		m_GameScene.Load(RESOURCE_PATH"scenes/GameScene.scene");
+		m_GameScene.Init();
+		m_CurrentScene = &m_GameScene;
+	}
+	if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_2)) {
+		m_TestScene.Load(RESOURCE_PATH"scenes/TestScene.scene");
+		m_TestScene.Init();
+		m_CurrentScene = &m_TestScene;
+	}
+
+	m_CurrentScene->Update();
 
 	if (!m_Play) m_ViewportCamera.Update(deltaTime);
 
 	m_CameraUniformBlock.ViewMatrix = m_ViewportCamera.GetViewMatrix();
 	m_CameraUniformBlock.ProjectionMatrix = m_ViewportCamera.GetProjectionMatrix();
 
-	std::shared_ptr<GameObject> lightGameObject = m_GameScene.GetGameObjectByName("Light");
+	std::shared_ptr<GameObject> lightGameObject = m_CurrentScene->GetGameObjectByName("Light");
 	if(lightGameObject) m_LightBlock.Direction = lightGameObject->transform.GetForwardVector();
 
 	if (m_Play) 
 	{
 		Input::CaptureCursor(Input::IsKeyHold(Keycode::KEY_ESCAPE) ? false : true);
-		auto cameraGameObject = m_GameScene.GetGameObjectByName("PlayerCamera");
+		auto cameraGameObject = m_CurrentScene->GetGameObjectByName("PlayerCamera");
 		auto playerCamera = cameraGameObject->GetComponent<PlayerCamera>();
 		m_CameraUniformBlock.ViewMatrix = playerCamera->GetViewMatrix();
 	}
 
 	if (Input::IsKeyHold(Keycode::KEY_LEFT_CONTROL)) {
-		if(!m_Play && Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) m_GameScene.Save(RESOURCE_PATH"scenes/GameScene.scene");
+		if(!m_Play && Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) m_CurrentScene->Save(RESOURCE_PATH"scenes/GameScene.scene");
 		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_D)) 
 		{
-			if(auto gameobject = m_GameScene.GetAllGameObjects()[m_SelectedGameobject]){
-				auto duplicateGameObject = m_GameScene.DuplicateGameObject(*gameobject);
+			if(auto gameobject = m_CurrentScene->GetAllGameObjects()[m_SelectedGameobject]){
+				auto duplicateGameObject = m_CurrentScene->DuplicateGameObject(*gameobject);
 				duplicateGameObject->Init();
-				m_SelectedGameobject = m_GameScene.GetAllGameObjects().size() - 1;
+				m_SelectedGameobject = m_CurrentScene->GetAllGameObjects().size() - 1;
 			}
 		}
 	}
@@ -112,7 +127,7 @@ void GameScene::Update(float deltaTime)
 void GameScene::PhysicsUpdate(float timeStep)
 {
 	if(m_Play)
-		m_GameScene.PhysicsUpdate(timeStep);
+		m_CurrentScene->PhysicsUpdate(timeStep);
 }
 
 void GameScene::Render(Renderer& renderer)
@@ -128,7 +143,7 @@ void GameScene::Render(Renderer& renderer)
 	renderer.SetPipeline(m_TrianglePipeline);
 	renderer.NewFrame(m_ViewportCamera);
 
-	m_GameScene.Render();
+	m_CurrentScene->Render();
 
 	renderer.EndFrame(); // Processes and renders the opaque object queue
 
@@ -138,7 +153,7 @@ void GameScene::Render(Renderer& renderer)
 		renderer.NewFrame(m_ViewportCamera);
 
 		auto vertices = BuildColliderDebugGeometry(
-			m_GameScene.GetAllGameObjects());
+			m_CurrentScene->GetAllGameObjects());
 
 		renderer.SubmitDebugLines(
 			vertices,
@@ -162,7 +177,7 @@ void GameScene::Render(Renderer& renderer)
 
 void GameScene::ImGuiRender()
 {
-	std::vector<std::shared_ptr<GameObject>>& gameobjects = m_GameScene.GetAllGameObjects();
+	std::vector<std::shared_ptr<GameObject>>& gameobjects = m_CurrentScene->GetAllGameObjects();
 	//------------Render ImGuizmo------------
 	if (!m_Play && m_SelectedGameobject >= 0 && m_SelectedGameobject < gameobjects.size())
 		Renderer::RenderMovementGizmo(m_ViewportCamera.GetViewMatrix(), m_ViewportCamera.GetProjectionMatrix(), *gameobjects[m_SelectedGameobject]);
@@ -182,7 +197,7 @@ void GameScene::ImGuiRender()
 	{	
 		if (ImGui::Button("Create a Concave Plane")) 
 		{
-			std::shared_ptr<GameObject> planeGameObject = m_GameScene.CreateGameObject("Plane");
+			std::shared_ptr<GameObject> planeGameObject = m_CurrentScene->CreateGameObject("Plane");
 
 			auto meshRenderer = planeGameObject->AddComponent<MeshRenderer>();
 
@@ -203,7 +218,7 @@ void GameScene::ImGuiRender()
 		}
 		if (ImGui::Button("Create a Dynamic Box")) 
 		{
-			std::shared_ptr<GameObject> boxGameObject = m_GameScene.CreateGameObject("Box");
+			std::shared_ptr<GameObject> boxGameObject = m_CurrentScene->CreateGameObject("Box");
 
 			auto meshRenderer = boxGameObject->AddComponent<MeshRenderer>();
 
@@ -219,7 +234,7 @@ void GameScene::ImGuiRender()
 		}
 		if (ImGui::Button("Create a Static Box")) 
 		{
-			std::shared_ptr<GameObject> boxGameObject = m_GameScene.CreateGameObject("Box");
+			std::shared_ptr<GameObject> boxGameObject = m_CurrentScene->CreateGameObject("Box");
 
 			auto meshRenderer = boxGameObject->AddComponent<MeshRenderer>();
 
@@ -235,7 +250,7 @@ void GameScene::ImGuiRender()
 		}
 		if (ImGui::Button("Create a Ball")) 
 		{
-			std::shared_ptr<GameObject> sphereGameObject = m_GameScene.CreateGameObject("Ball");
+			std::shared_ptr<GameObject> sphereGameObject = m_CurrentScene->CreateGameObject("Ball");
 
 			auto meshRenderer = sphereGameObject->AddComponent<MeshRenderer>();
 
@@ -256,7 +271,7 @@ void GameScene::ImGuiRender()
 		}
 		if(ImGui::Button("Remove Selected"))
 		{
-			m_GameScene.DeleteGameObject(m_SelectedGameobject);
+			m_CurrentScene->DeleteGameObject(m_SelectedGameobject);
 			m_SelectedGameobject = m_SelectedGameobject > 0 ? m_SelectedGameobject - 1 :  0;
 		}
 		ImGui::EndPopup();
