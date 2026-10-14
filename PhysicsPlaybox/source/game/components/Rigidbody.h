@@ -16,6 +16,7 @@ public:
 
 	virtual void Init() override;
 	virtual void Update() override;
+	virtual void ImGuiRender() override;
 	virtual void PhysicsUpdate() override;
 
 	virtual void Save(nlohmann::ordered_json& data) override;
@@ -36,4 +37,6 @@ private:
 
 	glm::vec3 m_RigidbodyLocalPosition = glm::vec3(0.0f);
 	glm::quat m_RigidbodyLocalRotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+
+	int m_CurrentBodyTypeIndex = 0;
 };

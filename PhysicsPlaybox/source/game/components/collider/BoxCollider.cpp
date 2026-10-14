@@ -28,6 +28,18 @@ void BoxCollider::Update()
 
 }
 
+void BoxCollider::ImGuiRender()
+{
+	if (ImGui::CollapsingHeader("Box Collider", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::Indent();
+		if (ImGui::DragFloat3("Collider Size", &Bound.Scale[0])) ReCalculateBounds();
+
+		ImGui::Unindent();
+		ImGui::Spacing();
+	}
+}
+
 void BoxCollider::Save(nlohmann::ordered_json& data)
 {
 	data["type"] = "Box Collider";

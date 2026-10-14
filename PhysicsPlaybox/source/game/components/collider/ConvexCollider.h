@@ -15,6 +15,7 @@ public:
 
     void Init() override;
     void Update() override;
+    void ImGuiRender() override;
     void Save(nlohmann::ordered_json& data) override;
     void Load(nlohmann::ordered_json& data) override;
     void ReCalculateBounds() override;

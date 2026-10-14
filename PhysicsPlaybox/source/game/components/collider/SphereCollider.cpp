@@ -28,6 +28,26 @@ void SphereCollider::Update()
 
 }
 
+void SphereCollider::ImGuiRender()
+{
+	if (ImGui::CollapsingHeader("Sphere Collider", ImGuiTreeNodeFlags_DefaultOpen)) 
+	{
+		ImGui::Indent(); 
+		float radius = (Bound.Scale.x + Bound.Scale.y + Bound.Scale.z) / 3.0f;
+		if (ImGui::DragFloat("Collider Radius", &radius))
+		{
+			Bound.Scale.x = radius;
+			Bound.Scale.y = radius;
+			Bound.Scale.z = radius;
+
+			ReCalculateBounds();
+		};
+
+		ImGui::Unindent();
+		ImGui::Spacing();
+	}
+}
+
 void SphereCollider::Save(nlohmann::ordered_json& data)
 {
 	data["type"] = "Sphere Collider";

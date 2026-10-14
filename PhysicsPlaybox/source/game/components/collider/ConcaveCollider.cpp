@@ -155,6 +155,16 @@ void ConcaveCollider::Update()
 {
 }
 
+void ConcaveCollider::ImGuiRender()
+{
+    if (ImGui::CollapsingHeader("Concave Collider", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        ImGui::Indent();
+        ImGui::Unindent();
+        ImGui::Spacing();
+    }
+}
+
 void ConcaveCollider::Save(nlohmann::ordered_json& data)
 {
     data["name"] = "Concave Collider";

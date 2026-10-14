@@ -115,6 +115,16 @@ void ConvexCollider::Update()
 {
 }
 
+void ConvexCollider::ImGuiRender()
+{
+    if (ImGui::CollapsingHeader("Convex Collider", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        ImGui::Indent(); // Indent contents slightly for a clean hierarchy
+        ImGui::Unindent();
+        ImGui::Spacing();
+    }
+}
+
 void ConvexCollider::Save(nlohmann::ordered_json& data)
 {
     data["name"] = "Convex Collider";

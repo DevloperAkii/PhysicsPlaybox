@@ -69,6 +69,48 @@ void Rigidbody::Update()
 {
 }
 
+void Rigidbody::ImGuiRender()
+{
+	// Creates a native, clickable header bar. Everything inside the 'if' only draws if expanded.
+	if (ImGui::CollapsingHeader("Rigidbody", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::Indent(); // Indent contents slightly for a clean hierarchy
+
+		const char* items[] = { "Static", "Dynamic", "Kinematic" };
+		const char* combo_preview_value = items[m_CurrentBodyTypeIndex];
+		bool typeChanged = false;
+
+		if (ImGui::BeginCombo("Body Type", combo_preview_value))
+		{
+			for (int n = 0; n < IM_ARRAYSIZE(items); n++) {
+				const bool is_selected = (m_CurrentBodyTypeIndex == n);
+				if (ImGui::Selectable(items[n], is_selected)) {
+					m_CurrentBodyTypeIndex = n;
+					typeChanged = true;
+				}
+				if (is_selected) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+
+		if (typeChanged)
+		{
+			switch (m_CurrentBodyTypeIndex)
+			{
+			case 0: m_BodyType = rp3d::BodyType::STATIC; break;
+			case 1: m_BodyType = rp3d::BodyType::DYNAMIC; break;
+			case 2: m_BodyType = rp3d::BodyType::KINEMATIC; break;
+			}
+			m_Rigidbody->setType(m_BodyType);
+		}
+
+		ImGui::Unindent();
+		ImGui::Spacing();
+	}
+}
+
+
+
 void Rigidbody::PhysicsUpdate()
 {
 	if (!m_Rigidbody) 

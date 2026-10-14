@@ -295,7 +295,13 @@ void GameScene::ImGuiRender()
 
 		ImGui::DragFloat3("Scale", &gameobject->transform.Scale[0], 0.1f);
 		ImGui::Separator();
-		ImGui::Text("Component Count: %.0f", gameobject->GetComponents().size());
+		auto components = gameobject->GetComponents();
+
+		ImGui::Text("Component Count: %.0f", (float)components.size());
+		for (auto comp : components) 
+		{
+			comp->ImGuiRender();
+		}
 	}
 	ImGui::End();
 	//----------------------------------------------
