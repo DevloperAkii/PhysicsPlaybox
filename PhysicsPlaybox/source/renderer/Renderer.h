@@ -9,6 +9,9 @@
 #include "Model.h"
 #include "Grid.h"
 
+#include "game/GameObject.h"
+#include "game/components/Rigidbody.h"
+
 uint32_t glCheckError_(const char* file, int line);
 
 struct Texture 
@@ -141,13 +144,23 @@ public:
 	void Sumbit(Model& model, Shader& shader);
 	void Sumbit(Grid& grid, Shader& shader);
 	void Sumbit(RenderCommand& command);
+	void SubmitDebugLines(const std::vector<glm::vec3>& vertices, Shader& shader, const glm::vec3& color);
 	void EndFrame();
+
+	static bool RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, GameObject& gameObject);
+public:
+	inline static ImGuizmo::OPERATION m_CurrentOperation = ImGuizmo::TRANSLATE;
+	inline static ImGuizmo::MODE m_CurrentMode = ImGuizmo::LOCAL;
 private:
 	void DrawCommand(RenderCommand cmd);
 private:
 	std::vector<RenderCommand> m_OpaqueObjectRenderCommands;
 	std::vector<RenderCommand> m_TransparentObjectRenderCommands;
 	std::vector<GlobalUniform> m_GlobalUnifroms;
+
 	uint32_t m_ShdadowMap = 0;
+	uint32_t m_DebugLineVAO = 0;
+	uint32_t m_DebugLineVBO = 0;
+
 	RenderPipeline* m_CurrentPipeline = nullptr;
 };

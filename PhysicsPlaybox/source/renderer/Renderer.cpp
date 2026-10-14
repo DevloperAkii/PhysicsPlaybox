@@ -2,6 +2,7 @@
 
 #include <print>
 #include <GLFW/glfw3.h>
+#include <glm/gtc/type_ptr.hpp>
 
 uint32_t glCheckError_(const char* file, int line)
 {
@@ -57,7 +58,11 @@ Renderer::Renderer()
 
 Renderer::~Renderer()
 {
+	if (m_DebugLineVAO)
+		glDeleteVertexArrays(1, &m_DebugLineVAO);
 
+	if (m_DebugLineVBO)
+		glDeleteBuffers(1, &m_DebugLineVBO);
 }
 
 void Renderer::SetPipeline(RenderPipeline& pipeline)
@@ -115,7 +120,13 @@ void Renderer::NewFrame(Camera& camera)
 
 	glm::vec4 color = camera.GetBackgroundColor();
 	glClearColor(color.r, color.g, color.b, color.a); glCheckError();
-	glClear((uint32_t)m_CurrentPipeline->Bit); glCheckError();
+
+	uint32_t clearBit = 0;
+	if (m_CurrentPipeline->Bit) 
+	{
+		clearBit = m_CurrentPipeline->Bit;
+		glClear(clearBit); glCheckError();
+	}
 }
 
 void Renderer::Sumbit(Model& model, Shader& shader)
@@ -136,7 +147,6 @@ void Renderer::Sumbit(Model& model, Shader& shader)
 		}
 
 		if(m_ShdadowMap) cmd.Textures.push_back({ "u_ShadowMap", m_ShdadowMap});
-		model.UploadUniform({ UniformType::Mat4, "u_ModelMatrix", model.GetModelMatrix() });
 
 		cmd.Uniforms = model.GetUniforms();
 		cmd.Lit = true;
@@ -162,6 +172,64 @@ void Renderer::Sumbit(RenderCommand& command)
 	m_OpaqueObjectRenderCommands.push_back(command);
 }
 
+void Renderer::SubmitDebugLines(
+	const std::vector<glm::vec3>& vertices,
+	Shader& shader,
+	const glm::vec3& color)
+{
+	if (vertices.empty())
+		return;
+
+	if (m_DebugLineVAO == 0)
+	{
+		glGenVertexArrays(1, &m_DebugLineVAO);
+		glGenBuffers(1, &m_DebugLineVBO);
+
+		glBindVertexArray(m_DebugLineVAO);
+		glBindBuffer(GL_ARRAY_BUFFER, m_DebugLineVBO);
+
+		glEnableVertexAttribArray(0);
+		glVertexAttribPointer(
+			0, 3, GL_FLOAT, GL_FALSE,
+			sizeof(glm::vec3), nullptr
+		);
+
+		glBindVertexArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, m_DebugLineVBO);
+
+	glBufferData(
+		GL_ARRAY_BUFFER,
+		vertices.size() * sizeof(glm::vec3),
+		vertices.data(),
+		GL_DYNAMIC_DRAW
+	);
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+	RenderCommand cmd;
+	cmd.VertexArray = m_DebugLineVAO;
+	cmd.VertexCount = static_cast<uint32_t>(vertices.size());
+	cmd.Shader = &shader;
+	cmd.Lit = false;
+
+	// The vertices are already in world space.
+	cmd.Uniforms.push_back({
+		UniformType::Mat4,
+		"u_ModelMatrix",
+		glm::mat4(1.0f)
+		});
+
+	cmd.Uniforms.push_back({
+		UniformType::Vec3,
+		"u_Color",
+		color
+		});
+
+	m_OpaqueObjectRenderCommands.push_back(cmd);
+}
 
 void Renderer::EndFrame()
 {
@@ -226,4 +294,62 @@ void Renderer::DrawCommand(RenderCommand cmd)
 		glCheckError();
 	}
 	glActiveTexture(GL_TEXTURE0); glCheckError();
+}
+
+bool Renderer::RenderMovementGizmo(glm::mat4& viewMatrix, glm::mat4& projectionMatrix, GameObject& gameObject)
+{
+	ImGuizmo::BeginFrame();
+
+	auto& io = ImGui::GetIO();
+	ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
+
+	const float* viewPtr = glm::value_ptr(viewMatrix);
+	const float* projPtr = glm::value_ptr(projectionMatrix);
+
+	// Fetch the updated model matrix reference
+	float* objectPtr = glm::value_ptr(gameObject.transform.GetModelMatrix());
+
+	// Draw the gizmo
+	bool manipulating = ImGuizmo::Manipulate(
+		viewPtr,
+		projPtr,
+		m_CurrentOperation,
+		m_CurrentMode,
+		objectPtr
+	);
+
+	if (ImGuizmo::IsUsing())
+	{
+		glm::vec3 translation;
+		glm::vec3 rotationEulerDegrees; // ImGuizmo outputs degrees
+		glm::vec3 scale;
+
+		// Decompose the modified matrix pointer
+		ImGuizmo::DecomposeMatrixToComponents(
+			objectPtr,
+			glm::value_ptr(translation),
+			glm::value_ptr(rotationEulerDegrees),
+			glm::value_ptr(scale)
+		);
+
+		// 1. Direct assignments for vectors
+		gameObject.transform.Position = translation;
+		gameObject.transform.Scale = scale;
+
+		// 2. Convert Euler degrees to Radians, then to Quaternion
+		glm::vec3 rotationEulerRadians = glm::radians(rotationEulerDegrees);
+		gameObject.transform.Rotation = glm::quat(rotationEulerRadians);
+		//targetModel.SyncToPhysics();
+
+		Rigidbody* rigidbody = gameObject.GetComponent<Rigidbody>();
+		if (rigidbody) 
+		{
+			rigidbody->SetPosition(gameObject.transform.Position);
+			rigidbody->SetRotation(gameObject.transform.Rotation);	
+		}
+
+		Collider* collider = gameObject.GetComponent<Collider>();
+		if (collider){collider->ReCalculateBounds();}
+	}
+	return manipulating;
 }

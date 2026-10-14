@@ -7,6 +7,7 @@
 
 void Model::Load(std::string const& path, bool flipTextures)
 {
+	m_Path = path;
 	m_FlipTextures = flipTextures;
 	std::println("[RESOURCE] : Loading Model At Path {}", path);
 	Assimp::Importer importer;
@@ -95,93 +96,11 @@ void Model::Setup()
 	}
 	for (auto& mat : m_Materials) 
 	{
-		//if (mat.MaterialIndex == 0 && mat.Textures.size() == 0) 
-		//{
-		//	MeshTexture errorTexture;
-
-		//	unsigned char errorTextureData[] = 
-		//	{
-		//		255, 0, 255,	255, 0, 255,
-		//		255, 0, 255,	255, 0, 255  
-		//	};
-
-		//	glGenTextures(1, &errorTexture.TextureID);
-		//	glBindTexture(GL_TEXTURE_2D, errorTexture.TextureID);
-
-		//	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-		//	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 2, 2, 0, GL_RGB, GL_UNSIGNED_BYTE, errorTextureData);
-
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		//	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-		//	glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-
-		//	mat.Textures.push_back(errorTexture);
-		//	break;
-		//}
 		for (auto& tex : mat.Textures) 
 		{
 			tex.TextureID = TextureFromFile(tex.TexturePath);
 		}
 	}
-}
-
-glm::mat4& Model::GetModelMatrix()
-{
-	glm::mat4 translateMat = glm::translate(glm::mat4(1.0f), m_Position);
-	glm::mat4 rotateMat = glm::mat4_cast(m_Rotation);
-	glm::mat4 scaleMat = glm::scale(glm::mat4(1.0f), m_Scale);
-
-	// Reconstruct compound transform: Translate * Rotate * Scale
-	m_ModelMatrix = translateMat * rotateMat * scaleMat;
-
-	return m_ModelMatrix;
-}
-
-
-void Model::SetPosition(glm::vec3 position)
-{
-	m_Position = position;
-}
-
-
-void Model::SetScale(glm::vec3 scale)
-{
-	m_Scale = scale;
-}
-
-void Model::SetRotation(glm::quat rotation)
-{
-	m_Rotation = rotation;
-}
-
-void Model::Rotate(float angle, glm::vec3 axis)
-{
-	m_Rotation = glm::rotate(m_Rotation, glm::radians(angle), axis);
-}
-
-glm::vec3& Model::GetPosition()
-{
-	return m_Position;
-}
-
-glm::quat& Model::GetRotation()
-{
-	return m_Rotation;
-}
-
-glm::vec3& Model::GetScale()
-{
-	return m_Scale;
-}
-
-glm::vec3 Model::GetForward()
-{
-	glm::vec3 forward = glm::vec3(m_ModelMatrix[2]);
-	return forward;
 }
 
 void Model::UploadUniform(UniformData uniformData)
@@ -219,40 +138,6 @@ MeshMaterial& Model::GetMaterial(uint32_t index)
 	}
 	return *mat;
 }
-
-void Model::InitPhysics(reactphysics3d::PhysicsCommon& physicsCommon,
-	reactphysics3d::PhysicsWorld* physicsWorld,
-	reactphysics3d::BodyType bodyType,
-	PhysicsShapeType shapeType)
-{
-	// 1. Establish initial transformations and create the rigid body
-	reactphysics3d::Vector3 startPos(m_Position.x, m_Position.y, m_Position.z);
-	reactphysics3d::Quaternion startRot(m_Rotation.x, m_Rotation.y, m_Rotation.z, m_Rotation.w);
-	reactphysics3d::Transform transform(startPos, startRot);
-
-	m_Rigidbody = physicsWorld->createRigidBody(transform);
-	m_Rigidbody->setType(bodyType);
-
-	// 2. Allocate the shapes
-	if (shapeType == PhysicsShapeType::BOX) {
-		m_CollisionShape = physicsCommon.createBoxShape({ m_Scale.x, m_Scale.y, m_Scale.z });
-		m_Collider = m_Rigidbody->addCollider(m_CollisionShape, reactphysics3d::Transform::identity());
-	}
-	else if (shapeType == PhysicsShapeType::SPHERE) {
-		m_CollisionShape = physicsCommon.createSphereShape(m_Scale.x);
-		m_Collider = m_Rigidbody->addCollider(m_CollisionShape, reactphysics3d::Transform::identity());
-	}
-	else if (shapeType == PhysicsShapeType::CAPSULE) {
-		m_CollisionShape = physicsCommon.createCapsuleShape(m_Scale.x, m_Scale.y * 2.0f);
-		m_Collider = m_Rigidbody->addCollider(m_CollisionShape, reactphysics3d::Transform::identity());
-	}
-
-	// 3. Automatically compute Moments of Inertia for moving bodies
-	if (bodyType == reactphysics3d::BodyType::DYNAMIC) {
-		m_Rigidbody->updateMassPropertiesFromColliders();
-	}
-}
-
 
 void Model::ProcessNode(const aiScene* scene, aiNode* node)
 {
@@ -414,56 +299,18 @@ uint32_t Model::TextureFromFile(std::string const& path)
 	return textureID;
 }
 
-
-void Model::SyncFromPhysics()
+std::vector<Vertex> Model::GetVertices() const
 {
-	if (!m_Rigidbody) return;
+	std::vector<Vertex> vertices;
 
-	const reactphysics3d::Transform& transform = m_Rigidbody->getTransform();
-
-	// Sync Position
-	const reactphysics3d::Vector3& pos = transform.getPosition();
-	m_Position = glm::vec3(pos.x, pos.y, pos.z);
-
-	// Sync Rotation (GLM constructor reads w, x, y, z layout context)
-	const reactphysics3d::Quaternion& rot = transform.getOrientation();
-	m_Rotation = glm::quat(rot.w, rot.x, rot.y, rot.z);
-}
-
-void Model::SyncToPhysics()
-{
-	if (!m_Rigidbody || !m_CollisionShape) return;
-
-	// 1. Sync transform positions
-	reactphysics3d::Vector3 pos(m_Position.x, m_Position.y, m_Position.z);
-	reactphysics3d::Quaternion rot(m_Rotation.x, m_Rotation.y, m_Rotation.z, m_Rotation.w);
-	m_Rigidbody->setTransform(reactphysics3d::Transform(pos, rot));
-
-	// 2. Adjust collider size properties on the fly to match ImGuizmo scale updates
-	switch (m_CollisionShape->getName())
+	for (const auto& mesh : Meshes)
 	{
-	case reactphysics3d::CollisionShapeName::BOX: {
-		auto* box = static_cast<reactphysics3d::BoxShape*>(m_CollisionShape);
-		box->setHalfExtents({ m_Scale.x, m_Scale.y, m_Scale.z });
-		break;
+		for (const auto& vertex : mesh.Vertices)
+		{
+			vertices.push_back(vertex);
+		}
 	}
-	case reactphysics3d::CollisionShapeName::SPHERE: {
-		auto* sphere = static_cast<reactphysics3d::SphereShape*>(m_CollisionShape);
-		sphere->setRadius(m_Scale.x);
-		break;
-	}
-	case reactphysics3d::CollisionShapeName::CAPSULE: {
-		auto* capsule = static_cast<reactphysics3d::CapsuleShape*>(m_CollisionShape);
-		capsule->setRadius(m_Scale.x);
-		capsule->setHeight(m_Scale.y * 2.0f);
-		break;
-	}
-	case reactphysics3d::CollisionShapeName::CONVEX_MESH: {
-		auto* mesh = static_cast<reactphysics3d::ConvexMeshShape*>(m_CollisionShape);
-		mesh->setScale({ m_Scale.x, m_Scale.y, m_Scale.z });
-		break;
-	}
-	default: break;
-	}
+
+	return vertices;
 }
 

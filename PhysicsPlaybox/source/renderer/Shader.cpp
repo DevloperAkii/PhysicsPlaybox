@@ -33,6 +33,7 @@ void Shader::UnBind()
 void Shader::Load(std::string const& shaderPath)
 {
 	m_ShaderHandel = CreateOpenGLShader(shaderPath);
+	m_Path = shaderPath;
 }
 
 void Shader::SetUniform(UniformType uniformType, std::string name, UniformValue value)

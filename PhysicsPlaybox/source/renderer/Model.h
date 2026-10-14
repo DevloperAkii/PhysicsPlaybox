@@ -14,7 +14,6 @@
 #include <ImGuizmo.h>
 
 #include <filesystem>
-#include <reactphysics3d/reactphysics3d.h>
 
 #include "core/ViewportCamera.h"
 #include "Shader.h"
@@ -47,7 +46,7 @@ struct Mesh
 	std::vector<uint32_t> Indices;
 	uint32_t MaterialIndex = -1;
 
-	uint32_t VertexArray;
+	uint32_t VertexArray = 0;
 
 	Mesh(std::vector<Vertex> vertices, std::vector<uint32_t> indices, uint32_t materialIndex) 
 		: Vertices(vertices), Indices(indices), MaterialIndex(materialIndex){}
@@ -71,33 +70,14 @@ class Model
 public:
 	void Load(std::string const& path, bool flipTextures = true);
 	void Setup();
-	void SyncFromPhysics();
-	void SyncToPhysics();
-
-	glm::mat4& GetModelMatrix();
-
-	glm::vec3& GetPosition();
-	glm::quat& GetRotation();
-	glm::vec3& GetScale();
-	glm::vec3 GetForward();
-
-	// Clean Getters
-	reactphysics3d::RigidBody* GetRigidbody() {return m_Rigidbody;}
-
-	void SetPosition(glm::vec3 position);
-	void SetScale(glm::vec3 scale);
-	void SetRotation(glm::quat rotation);
-	void Rotate(float angle, glm::vec3 axis);
 
 	void UploadUniform(UniformData uniformData);
 	void ClearUniforms();
+
 	std::vector<UniformData>& GetUniforms();
 
 	MeshMaterial& GetMaterial(uint32_t index);
-	void InitPhysics(reactphysics3d::PhysicsCommon& physicsCommon,
-		reactphysics3d::PhysicsWorld* physicsWorld,
-		reactphysics3d::BodyType bodyType,
-		PhysicsShapeType shapeType);
+	std::vector<Vertex> GetVertices() const;
 public:
 	std::vector<Mesh> Meshes;
 private:
@@ -108,6 +88,11 @@ private:
 	std::filesystem::path Find_file_in_directory(const std::filesystem::path& dir_path, const std::string& target_name);
 	uint32_t TextureFromFile(std::string const& path);
 private:
+	friend class ResourceManager;
+	friend class MeshRenderer;
+	friend class ConcaveCollider;
+	friend class ConvexCollider;
+
 	std::vector<MeshMaterial> m_Materials;
 	std::vector<UniformData> m_UnifromData;
 	std::vector<Mesh> m_RealMeshs;
@@ -116,13 +101,5 @@ private:
 
 	std::string m_Directory;
 
-	glm::vec3 m_Position = glm::vec3(0.0f);
-	glm::quat m_Rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
-	glm::vec3 m_Scale	 = glm::vec3(1.0f);
-
-	glm::mat4 m_ModelMatrix = glm::mat4(1.0f);
-
-	reactphysics3d::RigidBody* m_Rigidbody = nullptr;
-	reactphysics3d::Collider* m_Collider = nullptr;
-	reactphysics3d::CollisionShape* m_CollisionShape = nullptr;
+	std::string m_Path;
 };
