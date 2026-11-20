@@ -30,7 +30,7 @@ public:
 	std::shared_ptr<GameObject> DuplicateGameObject(GameObject& copyGameObject);
 
 	void DeleteGameObject(std::string const& name);
-	void DeleteGameObject(int index);
+	void DeleteGameObject();
 
 	std::shared_ptr<GameObject> GetGameObjectByName(std::string const& name);
 
@@ -42,7 +42,13 @@ public:
 	void Save(std::string path);
 	void Load(std::string path);
 
+	inline int GetGameObjectsCount() {return m_GameObjects.size();}
+
+	std::shared_ptr<GameObject> GetCurrentSelectedGameObject();
+	std::shared_ptr<GameObject> GetGameObjectByIndex(int index);
+
 	inline std::vector<std::shared_ptr<GameObject>>& GetAllGameObjects() {return m_GameObjects;}
+
 public:
 	friend class Rigidbody;
 
@@ -50,6 +56,10 @@ public:
 
 	reactphysics3d::PhysicsCommon physicsCommon;
 	reactphysics3d::PhysicsWorld* physicsWorld = nullptr;
+
+	bool play = false;
+
+	int selectedGameobject = 0;
 private:
 	std::vector<std::shared_ptr<GameObject>> m_GameObjects;
 	std::string m_Path;

@@ -46,8 +46,6 @@ public:
 private:
 	Renderer& m_Renderer;
 
-	int m_SelectedGameobject = 0;
-
 	RenderPipeline m_TrianglePipeline;
 	RenderPipeline m_SkyboxPipeline;
 
@@ -71,8 +69,6 @@ private:
 
 	GlobalUniform m_GlobalCameraUniform;
 	GlobalUniform m_GlobalLightUniform;
-
-	bool m_Play = false;
 
 	CameraUniformBlock m_CameraUniformBlock = CameraUniformBlock();
 	DirectionalLight m_LightBlock = DirectionalLight();

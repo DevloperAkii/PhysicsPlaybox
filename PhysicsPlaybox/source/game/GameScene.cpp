@@ -74,33 +74,24 @@ void GameScene::Update(float deltaTime)
 
 	m_CurrentScene->Update();
 
-	if (!m_Play) m_ViewportCamera.Update(deltaTime);
-
-	m_CameraUniformBlock.ViewMatrix = m_ViewportCamera.GetViewMatrix();
-	m_CameraUniformBlock.ProjectionMatrix = m_ViewportCamera.GetProjectionMatrix();
-
 	std::shared_ptr<GameObject> lightGameObject = m_CurrentScene->GetGameObjectByName("Light");
 	if(lightGameObject) m_LightBlock.Direction = lightGameObject->transform.GetForwardVector();
 
-	if (m_Play) 
+
+	if (m_CurrentScene->play)
 	{
-		Input::CaptureCursor(Input::IsKeyHold(Keycode::KEY_ESCAPE) ? false : true);
 		auto cameraGameObject = m_CurrentScene->GetGameObjectByName("PlayerCamera");
 		auto playerCamera = cameraGameObject->GetComponent<PlayerCamera>();
+
 		m_CameraUniformBlock.ViewMatrix = playerCamera->GetViewMatrix();
 	}
-
-	if (Input::IsKeyHold(Keycode::KEY_LEFT_CONTROL)) {
-		if(!m_Play && Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) m_CurrentScene->Save(RESOURCE_PATH"scenes/GameScene.scene");
-		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_D)) 
-		{
-			if(auto gameobject = m_CurrentScene->GetAllGameObjects()[m_SelectedGameobject]){
-				auto duplicateGameObject = m_CurrentScene->DuplicateGameObject(*gameobject);
-				duplicateGameObject->Init();
-				m_SelectedGameobject = m_CurrentScene->GetAllGameObjects().size() - 1;
-			}
-		}
+	else 
+	{
+		m_ViewportCamera.Update(deltaTime);
+		m_CameraUniformBlock.ViewMatrix = m_ViewportCamera.GetViewMatrix();
 	}
+
+	m_CameraUniformBlock.ProjectionMatrix = m_ViewportCamera.GetProjectionMatrix();
 
 	//Guizmo Settings
 	if (!m_ViewportCamera.IsMoving())
@@ -126,8 +117,7 @@ void GameScene::Update(float deltaTime)
 
 void GameScene::PhysicsUpdate(float timeStep)
 {
-	if(m_Play)
-		m_CurrentScene->PhysicsUpdate(timeStep);
+	m_CurrentScene->PhysicsUpdate(timeStep);
 }
 
 void GameScene::Render(Renderer& renderer)
@@ -177,10 +167,9 @@ void GameScene::Render(Renderer& renderer)
 
 void GameScene::ImGuiRender()
 {
-	std::vector<std::shared_ptr<GameObject>>& gameobjects = m_CurrentScene->GetAllGameObjects();
 	//------------Render ImGuizmo------------
-	if (!m_Play && m_SelectedGameobject >= 0 && m_SelectedGameobject < gameobjects.size())
-		Renderer::RenderMovementGizmo(m_ViewportCamera.GetViewMatrix(), m_ViewportCamera.GetProjectionMatrix(), *gameobjects[m_SelectedGameobject]);
+	if(!m_CurrentScene->play)
+		Renderer::RenderMovementGizmo(m_ViewportCamera.GetViewMatrix(), m_ViewportCamera.GetProjectionMatrix(), *m_CurrentScene->GetCurrentSelectedGameObject());
 	//---------------------------------------
 
 	//------------Render ImGui Inspector------------
@@ -188,10 +177,11 @@ void GameScene::ImGuiRender()
 	auto& io = ImGui::GetIO();
 	ImGui::Text("FPS %.1f", io.Framerate);
 
-	if (ImGui::Button(!m_Play ? "Play" : "Stop")) m_Play = !m_Play ? true : false;
+	if (ImGui::Button(!m_CurrentScene->play ? "Play" : "Stop")) m_CurrentScene->play = !m_CurrentScene->play ? true : false;
 	ImGui::Checkbox("Show Colliders", &m_ShowColliders);
 
-	ImGui::Text("Game Object Count %.0f", (float)gameobjects.size());
+	int gameobjectsCount = m_CurrentScene->GetGameObjectsCount();
+	ImGui::Text("Game Object Count %.0f", (float)gameobjectsCount);
 
 	if (ImGui::BeginPopupContextWindow())
 	{	
@@ -214,7 +204,7 @@ void GameScene::ImGuiRender()
 			auto model = meshRenderer->GetModel();
 			model->UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(0.8f) });
 			
-			m_SelectedGameobject = gameobjects.size() - 1;
+			m_CurrentScene->selectedGameobject = gameobjectsCount - 1;
 		}
 		if (ImGui::Button("Create a Dynamic Box")) 
 		{
@@ -230,7 +220,7 @@ void GameScene::ImGuiRender()
 			boxGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			boxGameObject->Init();
-			m_SelectedGameobject = gameobjects.size() - 1;
+			m_CurrentScene->selectedGameobject = gameobjectsCount - 1;
 		}
 		if (ImGui::Button("Create a Static Box")) 
 		{
@@ -246,7 +236,7 @@ void GameScene::ImGuiRender()
 			boxGameObject->transform.Position = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			boxGameObject->Init();
-			m_SelectedGameobject = gameobjects.size() - 1;
+			m_CurrentScene->selectedGameobject = gameobjectsCount - 1;
 		}
 		if (ImGui::Button("Create a Ball")) 
 		{
@@ -267,24 +257,24 @@ void GameScene::ImGuiRender()
 			auto model = meshRenderer->GetModel();
 			model->UploadUniform({ UniformType::Vec3, "u_Color", glm::vec3(0.8f) });
 
-			m_SelectedGameobject = gameobjects.size() - 1;
+			m_CurrentScene->selectedGameobject = gameobjectsCount - 1;
 		}
 		if(ImGui::Button("Remove Selected"))
 		{
-			m_CurrentScene->DeleteGameObject(m_SelectedGameobject);
-			m_SelectedGameobject = m_SelectedGameobject > 0 ? m_SelectedGameobject - 1 :  0;
+			m_CurrentScene->DeleteGameObject();
+			m_CurrentScene->selectedGameobject = m_CurrentScene->selectedGameobject > 0 ? m_CurrentScene->selectedGameobject - 1 :  0;
 		}
 		ImGui::EndPopup();
 	}
-	for (int i = 0; i < gameobjects.size(); i++) 
+	for (int i = 0; i < gameobjectsCount; i++)
 	{
-		auto& gameobject = gameobjects[i];
-		DrawHierarchy(*gameobject, i);
+		auto gameobject = m_CurrentScene->GetGameObjectByIndex(i);
+		if(gameobject) DrawHierarchy(*gameobject, i);
 	}
 	ImGui::End();
 
 	ImGui::Begin("Properties");
-	auto gameobject = gameobjects[m_SelectedGameobject];
+	auto gameobject = m_CurrentScene->GetCurrentSelectedGameObject();
 	if (gameobject) 
 	{
 		auto rigidbody = gameobject->GetComponent<Rigidbody>();
@@ -326,13 +316,13 @@ void GameScene::ImGuiRender()
 void GameScene::DrawHierarchy(const GameObject& gameobject, int index)
 {
 	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
-	if (m_SelectedGameobject == index) flags |= ImGuiTreeNodeFlags_Selected;
+	if (m_CurrentScene->selectedGameobject == index) flags |= ImGuiTreeNodeFlags_Selected;
 
 	ImGui::PushID(index);
 	std::string label = gameobject.name + "##" + std::to_string(index);
 	bool isNodeOpen = ImGui::TreeNodeEx(label.c_str(), flags);
 
-	if (ImGui::IsItemClicked()) m_SelectedGameobject = index;
+	if (ImGui::IsItemClicked()) m_CurrentScene->selectedGameobject = index;
 	if (isNodeOpen) ImGui::TreePop();
 
 	ImGui::PopID();

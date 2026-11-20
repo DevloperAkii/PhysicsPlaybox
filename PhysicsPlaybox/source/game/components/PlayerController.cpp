@@ -33,7 +33,12 @@ void PlayerController::Update()
 	if(Input::IsKeyHold(Keycode::KEY_A)) m_KeyboardInput.x = -1.0f;
 	if(Input::IsKeyHold(Keycode::KEY_D)) m_KeyboardInput.x = 1.0f;
 
-	if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_SPACE)) m_Rigidbody->applyWorldForceAtCenterOfMass(rp3d::Vector3(0.0f, 100.0f, 0.0f));
+	if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_SPACE)) m_Rigidbody->applyWorldForceAtCenterOfMass(rp3d::Vector3(0.0f, 500.0f, 0.0f));
+
+	glm::vec3 cameraForward = m_PlayerCamera->transform.GetForwardVector();
+
+	if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_LEFT_SHIFT)) m_Rigidbody->applyWorldForceAtCenterOfMass(
+		rp3d::Vector3(cameraForward.x, cameraForward.y, cameraForward.z) * 2000.0f);
 }
 
 void PlayerController::PhysicsUpdate()
@@ -44,9 +49,9 @@ void PlayerController::PhysicsUpdate()
 	glm::vec3 cameraForward = m_PlayerCamera->transform.GetForwardVector();
 
 	glm::vec3 playerDirection = cameraForward * m_KeyboardInput.y + cameraRight * m_KeyboardInput.x;
-	playerDirection *= 10.0f;
+	playerDirection *= 50.0f;
 
-	m_Rigidbody->applyWorldTorque(rp3d::Vector3(playerDirection.z, 0.0f, -playerDirection.x));
+	m_Rigidbody->applyWorldForceAtCenterOfMass(rp3d::Vector3(playerDirection.x, 0.0f, playerDirection.z));
 }
 
 void PlayerController::Save(nlohmann::ordered_json& data)

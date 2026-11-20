@@ -9,6 +9,9 @@ Rigidbody::Rigidbody()
 
 Rigidbody::~Rigidbody()
 {
+	auto scene = parent->GetAttachedScene();
+	auto physicsWorld = scene->physicsWorld;
+	physicsWorld->destroyRigidBody(m_Rigidbody);
 }
 
 void Rigidbody::Init()

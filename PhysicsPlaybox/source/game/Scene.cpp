@@ -1,6 +1,8 @@
 #include "Scene.h"
 #include "core/ResourceManager.h"
 
+#include "core/Input.h"
+
 #include <random>
 #include <print>
 
@@ -146,11 +148,11 @@ void Scene::DeleteGameObject(std::string const& name)
 	}
 }
 
-void Scene::DeleteGameObject(int index)
+void Scene::DeleteGameObject()
 {
-	if (index >= 0 && index < m_GameObjects.size())
+	if (selectedGameobject >= 0 && selectedGameobject < m_GameObjects.size())
 	{
-		m_GameObjects.erase(m_GameObjects.begin() + index);
+		m_GameObjects.erase(m_GameObjects.begin() + selectedGameobject);
 	}
 }
 
@@ -170,7 +172,22 @@ void Scene::Init()
 
 void Scene::Update()
 {
+	if (Input::IsKeyHold(Keycode::KEY_LEFT_CONTROL)) {
+		if (!play && Input::IsKeyPressedCurrentFrame(Keycode::KEY_S)) Save(m_Path);
+		if (Input::IsKeyPressedCurrentFrame(Keycode::KEY_D))
+		{
+			auto gameobject = m_GameObjects[selectedGameobject];
+			if (auto gameobject = m_GameObjects[selectedGameobject]) {
+				auto duplicateGameObject = DuplicateGameObject(*gameobject);
+				duplicateGameObject->Init();
+				selectedGameobject = m_GameObjects.size() - 1;
+			}
+		}
+	}
 	for (auto gameobject : m_GameObjects) gameobject->Update();
+
+	if(play)
+		Input::CaptureCursor(Input::IsKeyHold(Keycode::KEY_ESCAPE) ? false : true);
 }
 
 void Scene::Render()
@@ -186,8 +203,11 @@ void Scene::Render()
 
 void Scene::PhysicsUpdate(float timeStep)
 {
-	physicsWorld->update(timeStep);
-	for (auto gameobject : m_GameObjects) gameobject->PhysicsUpdate();
+	if (play) 
+	{
+		physicsWorld->update(timeStep);
+		for (auto gameobject : m_GameObjects) gameobject->PhysicsUpdate();
+	}
 }
 
 void Scene::Save(std::string path)
@@ -207,12 +227,14 @@ void Scene::Save(std::string path)
 		gameobject->Save(root_data);
 
 	file << root_data.dump(4);
-	std::println("--------------------------------Scene Saved--------------------------------");
+	std::println("Scene Saved At Path : {}", m_Path);
 }
 
 void Scene::Load(std::string path)
 {
+	if (m_Path.empty()) m_Path = path;
 	std::ifstream file(path);
+
 	if (std::filesystem::is_empty(path) || !file.is_open())
 	{
 		std::println("Can't Open File for loading: {}", path);
@@ -235,4 +257,22 @@ void Scene::Load(std::string path)
 		gameobject->Load(obj_json);
 	}
 	std::println("--------------------------------Scene Loaded--------------------------------");
+}
+
+std::shared_ptr<GameObject> Scene::GetCurrentSelectedGameObject()
+{
+	if (selectedGameobject >= 0 && selectedGameobject < m_GameObjects.size())
+	{
+		return m_GameObjects[selectedGameobject];
+	}
+	return nullptr;
+}
+
+std::shared_ptr<GameObject> Scene::GetGameObjectByIndex(int index)
+{
+	if (index >= 0 && index < m_GameObjects.size())
+	{
+		return m_GameObjects[index];
+	}
+	return nullptr;
 }

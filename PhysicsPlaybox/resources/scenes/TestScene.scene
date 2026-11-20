@@ -22,6 +22,7 @@
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
@@ -58,10 +59,10 @@
                                 ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 },
                 {
+                    "type": "Box Collider",
                     "data": {
                         "bounds": {
                             "position": [
@@ -81,14 +82,13 @@
                                 1.0
                             ]
                         }
-                    },
-                    "type": "Box Collider"
+                    }
                 },
                 {
+                    "type": "Rigidbody",
                     "data": {
                         "body_type": "Kinematic"
-                    },
-                    "type": "Rigidbody"
+                    }
                 }
             ]
         },
@@ -114,10 +114,20 @@
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Sunlight.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
                         "unifroms": [
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    1.0,
+                                    1.0,
+                                    1.0
+                                ]
+                            },
                             {
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
@@ -141,8 +151,7 @@
                                 ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 }
             ]
         },
@@ -168,19 +177,11 @@
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Ball.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
                         "unifroms": [
-                            {
-                                "name": "u_Color",
-                                "type": "Vec3",
-                                "value": [
-                                    0.800000011920929,
-                                    0.800000011920929,
-                                    0.800000011920929
-                                ]
-                            },
                             {
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
@@ -202,12 +203,21 @@
                                     -19.76505470275879,
                                     1.0
                                 ]
+                            },
+                            {
+                                "name": "u_Color",
+                                "type": "Vec3",
+                                "value": [
+                                    0.800000011920929,
+                                    0.800000011920929,
+                                    0.800000011920929
+                                ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 },
                 {
+                    "type": "Sphere Collider",
                     "data": {
                         "bounds": {
                             "position": [
@@ -227,14 +237,13 @@
                                 1.0
                             ]
                         }
-                    },
-                    "type": "Sphere Collider"
+                    }
                 },
                 {
+                    "type": "Rigidbody",
                     "data": {
                         "body_type": "Dynamic"
-                    },
-                    "type": "Rigidbody"
+                    }
                 },
                 {
                     "type": "Player Controller"
@@ -263,6 +272,7 @@
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
@@ -299,10 +309,10 @@
                                 ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 },
                 {
+                    "type": "Box Collider",
                     "data": {
                         "bounds": {
                             "position": [
@@ -322,14 +332,13 @@
                                 1.0
                             ]
                         }
-                    },
-                    "type": "Box Collider"
+                    }
                 },
                 {
+                    "type": "Rigidbody",
                     "data": {
                         "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
+                    }
                 }
             ]
         },
@@ -355,6 +364,7 @@
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
@@ -391,10 +401,10 @@
                                 ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 },
                 {
+                    "type": "Box Collider",
                     "data": {
                         "bounds": {
                             "position": [
@@ -414,14 +424,13 @@
                                 1.0
                             ]
                         }
-                    },
-                    "type": "Box Collider"
+                    }
                 },
                 {
+                    "type": "Rigidbody",
                     "data": {
                         "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
+                    }
                 }
             ]
         },
@@ -447,6 +456,7 @@
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
@@ -483,10 +493,10 @@
                                 ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 },
                 {
+                    "type": "Box Collider",
                     "data": {
                         "bounds": {
                             "position": [
@@ -506,14 +516,13 @@
                                 1.0
                             ]
                         }
-                    },
-                    "type": "Box Collider"
+                    }
                 },
                 {
+                    "type": "Rigidbody",
                     "data": {
                         "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
+                    }
                 }
             ]
         },
@@ -539,6 +548,7 @@
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Plane.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/ColorShader.glsl",
@@ -575,10 +585,10 @@
                                 ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 },
                 {
+                    "type": "Box Collider",
                     "data": {
                         "bounds": {
                             "position": [
@@ -598,14 +608,13 @@
                                 1.0
                             ]
                         }
-                    },
-                    "type": "Box Collider"
+                    }
                 },
                 {
+                    "type": "Rigidbody",
                     "data": {
                         "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
+                    }
                 }
             ]
         },
@@ -613,15 +622,15 @@
             "name": "PlayerCamera",
             "transform": {
                 "position": [
-                    -4.196348667144775,
-                    -0.24906253814697266,
-                    -28.21674919128418
+                    -3.0165772438049316,
+                    -1.1166870594024658,
+                    -10.520071983337402
                 ],
                 "rotation": [
-                    -0.02509518526494503,
-                    -0.9720233678817749,
-                    -0.12279310822486877,
-                    0.19865208864212036
+                    -0.0786769762635231,
+                    -0.12752532958984375,
+                    -0.010148412548005581,
+                    0.9886577725410461
                 ],
                 "scale": [
                     1.0,
@@ -640,23 +649,24 @@
             "transform": {
                 "position": [
                     0.0,
-                    -6.12751579284668,
-                    2.1165146827697754
+                    -6.0,
+                    5.0
                 ],
                 "rotation": [
-                    -0.3532913029193878,
-                    -0.0,
+                    0.3826834559440613,
                     0.0,
-                    0.9355133771896362
+                    0.0,
+                    0.9238795042037964
                 ],
                 "scale": [
-                    4.254199504852295,
-                    4.254201889038086,
-                    4.254201889038086
+                    4.0,
+                    4.0,
+                    4.0
                 ]
             },
             "components": [
                 {
+                    "type": "Mesh Renderer",
                     "data": {
                         "model path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/models/Box/Box.obj",
                         "shader path": "C:/Users/Devlo/Documents/C++/OpenGL Projects/PhysicsPlaybox/PhysicsPlaybox/resources/shaders/TextureShader.glsl",
@@ -692,56 +702,55 @@
                                 "name": "u_ModelMatrix",
                                 "type": "Mat4",
                                 "value": [
-                                    4.254199504852295,
+                                    4.0,
                                     0.0,
                                     0.0,
                                     0.0,
                                     0.0,
-                                    3.192227602005005,
-                                    -2.8121018409729004,
+                                    2.8284268379211426,
+                                    2.828427314758301,
                                     0.0,
                                     0.0,
-                                    2.8121018409729004,
-                                    3.192227602005005,
+                                    -2.828427314758301,
+                                    2.8284268379211426,
                                     0.0,
                                     0.0,
-                                    -6.12751579284668,
-                                    2.1165146827697754,
+                                    -6.0,
+                                    5.0,
                                     1.0
                                 ]
                             }
                         ]
-                    },
-                    "type": "Mesh Renderer"
+                    }
                 },
                 {
+                    "type": "Box Collider",
                     "data": {
                         "bounds": {
                             "position": [
                                 0.0,
-                                -6.12751579284668,
-                                2.1165146827697754
+                                0.0,
+                                0.0
                             ],
                             "rotation": [
-                                -0.964194655418396,
                                 0.0,
-                                -0.0,
-                                -0.26519542932510376
+                                0.0,
+                                0.0,
+                                1.0
                             ],
                             "scale": [
-                                4.254199504852295,
-                                4.254201889038086,
-                                4.254201889038086
+                                1.0,
+                                1.0,
+                                1.0
                             ]
                         }
-                    },
-                    "type": "Box Collider"
+                    }
                 },
                 {
+                    "type": "Rigidbody",
                     "data": {
                         "body_type": "Static"
-                    },
-                    "type": "Rigidbody"
+                    }
                 }
             ]
         }
