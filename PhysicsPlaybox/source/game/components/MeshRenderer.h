@@ -16,6 +16,7 @@ public:
 	virtual void Update() override;
 	virtual void Save(nlohmann::ordered_json& data) override;
 	virtual void Load(nlohmann::ordered_json& data) override;
+	virtual void ImGuiRender() override;
 	
 	void Render();
 
@@ -27,4 +28,7 @@ public:
 private:
 	std::shared_ptr<Model> m_Model;
 	std::shared_ptr<Shader> m_Shader;
+
+	std::string m_CurrentFilePath = "Browse Model...";
+	std::string m_CurrentShaderPath = "Browse Shader...";
 };

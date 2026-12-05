@@ -27,6 +27,7 @@ target_link_libraries(PhysicsPlaybox PRIVATE
     stbi
     reactphysics3d
     nlohmann
+    nfd
 )
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)

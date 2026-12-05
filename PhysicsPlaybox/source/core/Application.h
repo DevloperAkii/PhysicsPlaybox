@@ -57,5 +57,5 @@ private:
 	std::atomic<float> m_Accumulator = 0.0f;
 	const float m_Timestep = 1.0f / 60.0f;
 
-	std::future<void> m_PhysicsThread;;
+	std::future<void> m_PhysicsThread;
 };

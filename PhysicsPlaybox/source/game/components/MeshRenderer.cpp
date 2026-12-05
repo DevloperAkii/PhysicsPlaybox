@@ -2,6 +2,8 @@
 #include "core/ResourceManager.h"
 #include "game/Scene.h"
 
+#include <nfd.hpp>
+
 #include <print>
 
 MeshRenderer::MeshRenderer() 
@@ -15,11 +17,13 @@ MeshRenderer::~MeshRenderer()
 void MeshRenderer::SetModel(std::string modelPath)
 {
 	m_Model = ResourceManager::LoadModel(modelPath);
+	m_CurrentFilePath = modelPath;
 }
 
 void MeshRenderer::SetShader(std::string shaderPath)
 {
 	m_Shader = ResourceManager::LoadShader(shaderPath);
+	m_CurrentShaderPath = shaderPath;
 }
 
 void MeshRenderer::Init()
@@ -143,10 +147,54 @@ void MeshRenderer::Load(nlohmann::ordered_json& data)
 
 	m_Model = ResourceManager::LoadModel(model_path);
 	m_Shader = ResourceManager::LoadShader(shader_path);
+
+	m_CurrentFilePath = model_path;
+	m_CurrentShaderPath = shader_path;
+}
+
+void MeshRenderer::ImGuiRender()
+{
+	if (ImGui::CollapsingHeader("Mesh Renderer", ImGuiTreeNodeFlags_DefaultOpen))
+	{
+		ImGui::Indent();
+
+		ImGui::Text("Model");
+		ImGui::SameLine();
+
+		ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.0f, 0.5f));
+		if (ImGui::Button(m_CurrentFilePath.c_str(), ImVec2(-FLT_MIN, 0.0f)))
+		{
+			NFD::UniquePath outPath;
+			nfdfilteritem_t filterItem[1] = { { "Text/Data Files", "obj" } };
+
+			// Open native file dialog
+			nfdresult_t result = NFD::OpenDialog(outPath, filterItem, 1);
+			if (result == NFD_OKAY) 
+			{
+				std::string selectedFilePath = outPath.get();
+
+				m_Model = ResourceManager::LoadModel(selectedFilePath);
+				if (m_Model) 
+				{
+					m_CurrentFilePath = selectedFilePath;
+				}
+				else 
+				{
+					std::println("Model Failed to load model from selected file : {}", selectedFilePath);
+					m_CurrentFilePath = "Browse Model...";
+				}
+			}
+		}
+
+		ImGui::Unindent();
+		ImGui::Spacing();
+		ImGui::PopStyleVar();
+	}
 }
 
 void MeshRenderer::Render()
 {
+	if (!m_Model) return;
 	m_Model->UploadUniform({ UniformType::Mat4, "u_ModelMatrix", parent->transform.GetModelMatrix() });
 
 	auto renderer = parent->GetAttachedScene()->renderer;
